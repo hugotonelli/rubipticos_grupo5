@@ -24,7 +24,9 @@
     Intentos usados: <%= @partida.intentos %> de <%= Partida::MAXIMO_INTENTOS %> ·
     Pistas: <%= @partida.pistas_usadas %> de <%= Partida::MAXIMO_PISTAS %>
   </p>
+  <%= render "rendirse" %>
 <% else %>
   <%# TODO: resultado, puntos y explicación. %>
   <p class="text-center">Esta partida ya terminó.</p>
+  <%= link_to "Nueva partida", new_partida_path, class: "btn btn-danger btn-lg px-4" %>
 <% end %>

@@ -31,6 +31,7 @@ class PartidasController < ApplicationController
 
   def show
     # Solo sus propias partidas: la de otro jugador da 404.
+    # TODO: Arreglar ActiveRecord::RecordNotFound cuando se pasa un id que no existe
     @partida = jugador_actual.partidas.includes(criptico: %i[tipo dificultad]).find(params.expect(:id))
     @criptico = @partida.criptico
   end
@@ -52,5 +53,13 @@ class PartidasController < ApplicationController
     return redirect_to new_partida_path, notice: "Acertaste! Sumaste #{en_curso.puntos} puntos. Felicitaciones!" if acierto
     return redirect_to partidas_path, alert: "Respuesta incorrecta. Ya no quedan intentos." if !en_curso.quedan_intentos?
     return redirect_to partidas_path, alert: "Respuesta incorrecta. Intentá nuevamente!"
+  end
+
+  def rendirse
+    en_curso = jugador_actual.partida_en_curso
+    return redirect_to new_partida_path, alert: "No hay partida en curso." if !en_curso
+
+    en_curso.update!(estado: :rendida, puntos: 0, finalizada_at: Time.current)
+    return redirect_to partidas_path, notice: "Qué pena! Mejor suerte la próxima!"
   end
 end
