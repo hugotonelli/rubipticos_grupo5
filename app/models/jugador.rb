@@ -39,7 +39,7 @@ class Jugador < ApplicationRecord
 
   # Racha que cuenta hoy: si el último día jugado fue antes de ayer, la racha se cortó.
   def racha_vigente(hoy = Date.current)
-    return 0 if ultimo_dia_jugado.nil? || ultimo_dia_jugado < hoy - 1
+    return 1 if ultimo_dia_jugado.nil? || ultimo_dia_jugado < hoy - 1
 
     racha_actual
   end
