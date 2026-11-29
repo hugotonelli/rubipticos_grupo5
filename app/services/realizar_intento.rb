@@ -25,6 +25,6 @@ class RealizarIntento
 
     # TODO: Actualizar racha si respuesta fue correcta? o alcanza con intentar/rendirse?
 
-    return es_respuesta_correcta
+    es_respuesta_correcta
   end
 end

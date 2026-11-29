@@ -1,5 +1,4 @@
 class CalculoDePuntos
-
   # TODO: Agregar tests
 
   # El factor podría ser calculado como 1 - (pistas * 0.2), pero este hash simplifica el código.
@@ -66,6 +65,6 @@ class CalculoDePuntos
     Rails.logger.debug "Puntos sin redondeo: #{puntos}"
     puntos = puntos.round
     Rails.logger.debug "Puntos finales: #{puntos}"
-    return puntos
+    puntos
   end
 end

@@ -11,6 +11,6 @@ class ComparadorDeRespuestaCorrecta
 
   def call
     # Devuelve true si la respuesta normalizada coincide
-    return @respuesta_intento == @respuesta_criptico
+    @respuesta_intento == @respuesta_criptico
   end
 end
