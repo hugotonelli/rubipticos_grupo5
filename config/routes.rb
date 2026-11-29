@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   # Jugar: elegir dificultad (new), «Jugar» (create) y la partida (show).
   resources :partidas, only: %i[new create show]
 
+  post "intento", to: "partidas#intentar", as: :enviar_intento
+  post "rendirse", to: "partidas#rendirse", as: :rendirse
+
   # Login del backend (generado con bin/rails generate authentication).
   resource :session
   resources :passwords, param: :token
