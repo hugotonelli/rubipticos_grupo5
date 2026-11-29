@@ -1,7 +1,7 @@
 <%= form_with url: :enviar_intento, method: :post do |form| %>
   <% if @partida.quedan_intentos? %>
     <%= form.label :respuesta %>
-    <%= form.text_field :respuesta %>
+    <%= form.text_field :respuesta, autofocus: true %>
     <%= form.submit %>
   <% else %>
     <p class="text-center">Ya no quedan intentos.</p>
