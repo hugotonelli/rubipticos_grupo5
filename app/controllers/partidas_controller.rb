@@ -36,7 +36,6 @@ class PartidasController < ApplicationController
   end
 
   # Intentar, rendirse y mostrar pista modifican la partida. Son post, pero implementados custom.
-  # TODO: Mover lógica a service para reducir complejidad del controller
   def intentar
     # Antes de procesar me quedo en qué momento llegó el intento, por si es la respuesta correcta.
     hora_intento = Time.current
@@ -47,22 +46,10 @@ class PartidasController < ApplicationController
     # TODO: Definir si el usuario debe obligatoriamente rendirse si no quedan intentos.
     return redirect_to partidas_path, alert: "Mala suerte! Ya no quedan intentos." if !en_curso.quedan_intentos?
 
-    en_curso.increment(:intentos)
+    acierto = RealizarIntento.call(params[:respuesta], en_curso, hora_intento, jugador_actual)
 
-    criptico = en_curso.criptico
-    es_respuesta_correcta = ComparadorDeRespuestaCorrecta.call(params[:respuesta], criptico.respuesta)
-
-    if es_respuesta_correcta
-      puntos = CalculoDePuntos.call(criptico.tipo.puntos, criptico.dificultad.multiplicador, en_curso.iniciada_at, hora_intento, criptico.dificultad.tiempo, en_curso.pistas_usadas, jugador_actual.racha_vigente)
-      en_curso.update(estado: :resuelta, puntos: puntos, finalizada_at: hora_intento)
-    end
-
-    en_curso.save
-
-    # TODO: Actualizar racha si respuesta fue correcta? o alcanza con intentar/rendirse?
-
-    # TODO: Llevar a alguna pantalla mejor con puntaje y mostrar mensaje de éxito con puntaje si fue correcta
-    return redirect_to new_partida_path, notice: "Acertaste! Sumaste #{puntos} puntos. Felicitaciones!" if es_respuesta_correcta
+    # TODO: Llevar a alguna pantalla mejor si fue correcta
+    return redirect_to new_partida_path, notice: "Acertaste! Sumaste #{en_curso.puntos} puntos. Felicitaciones!" if acierto
     return redirect_to partidas_path, alert: "Respuesta incorrecta. Ya no quedan intentos." if !en_curso.quedan_intentos?
     return redirect_to partidas_path, alert: "Respuesta incorrecta. Intentá nuevamente!"
   end
