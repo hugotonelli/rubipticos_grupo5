@@ -34,4 +34,36 @@ class PartidasController < ApplicationController
     @partida = jugador_actual.partidas.includes(criptico: %i[tipo dificultad]).find(params.expect(:id))
     @criptico = @partida.criptico
   end
+
+  # Intentar, rendirse y mostrar pista modifican la partida. Son post, pero implementados custom.
+  # TODO: Mover lógica a service para reducir complejidad del controller
+  def intentar
+    # Antes de procesar me quedo en qué momento llegó el intento, por si es la respuesta correcta.
+    hora_intento = Time.current
+
+    en_curso = jugador_actual.partida_en_curso
+    # TODO: Mostrar error si no hay partida en curso
+    logger.debug "No hay partida en curso" if !en_curso
+    return redirect_to new_partida_path if !en_curso
+
+    # TODO: Mostrar error si no quedan intentos restantes
+    # TODO: Definir si el usuario debe obligatoriamente rendirse si no quedan intentos.
+    return redirect_to partidas_path if !en_curso.quedan_intentos?
+
+    en_curso.increment(:intentos)
+
+    criptico = en_curso.criptico
+    es_respuesta_correcta = ComparadorDeRespuestaCorrecta.call(params[:respuesta], criptico.respuesta)
+
+    # TODO: Calcular puntos
+    en_curso.puntos = 100 if es_respuesta_correcta
+    # TODO: Actualizar estado y hora finalizada
+    en_curso.update(estado: :resuelta, finalizada_at: hora_intento) if es_respuesta_correcta
+
+    en_curso.save
+
+    # TODO: Actualizar racha si respuesta fue correcta
+
+    # TODO: Llevar a alguna pantalla y/o mostrar mensaje de éxito con puntaje si fue correcta
+  end
 end

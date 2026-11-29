@@ -52,4 +52,8 @@ class Partida < ApplicationRecord
 
     (finalizada_at - iniciada_at).round
   end
+
+  def quedan_intentos?
+    intentos < MAXIMO_INTENTOS
+  end
 end
