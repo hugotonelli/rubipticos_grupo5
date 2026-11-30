@@ -11,19 +11,17 @@
 </div>
 
 <div class="text-center py-3 mb-4">
-  <p class="fs-3 mb-1"><%= @criptico.enunciado %></p>
+  <p class="fs-3 mb-1"><%= sanitize @enunciado_a_mostrar %></p>
   <p class="fs-5 text-body-secondary"><%= @criptico.enumeracion %></p>
 </div>
 
 <% if @partida.en_curso? %>
-  <%# TODO: formulario de respuesta (hasta 5 intentos, validados en el servidor),
-      pistas en orden (tipo, definición, indicador y material, ayuda) y botón Rendirse. %>
-
   <%= render "intento" %>
   <p class="text-center text-body-secondary small">
     Intentos usados: <%= @partida.intentos %> de <%= Partida::MAXIMO_INTENTOS %> ·
     Pistas: <%= @partida.pistas_usadas %> de <%= Partida::MAXIMO_PISTAS %>
   </p>
+  <%= render "pistas" %>
   <%= render "rendirse" %>
 <% else %>
   <%# TODO: resultado, puntos y explicación. %>

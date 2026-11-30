@@ -1,0 +1,9 @@
+<h2>¿Necesitás pistas?</h2>
+<% if @partida.quedan_intentos? && @partida.quedan_pistas? %>
+  <%= button_to :mostrar_pista, class: "btn btn-secondary" do %>
+    Mostrar pista
+  <% end %>
+<% end %>
+<% @pistas_a_mostrar.each do |pista| %>
+  <p><%= pista %></p>
+<% end %>

@@ -2,7 +2,7 @@
   <% if @partida.quedan_intentos? %>
     <%= form.label :respuesta %>
     <%= form.text_field :respuesta, autofocus: true %>
-    <%= form.submit %>
+    <%= form.submit "Enviar intento", class: "btn btn-danger" %>
   <% else %>
     <p class="text-center">Ya no quedan intentos.</p>
   <% end %>
