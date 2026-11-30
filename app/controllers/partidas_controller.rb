@@ -36,32 +36,25 @@ class PartidasController < ApplicationController
     @partida = jugador_actual.partidas.includes(criptico: %i[tipo dificultad]).find(params.expect(:id))
     @criptico = @partida.criptico
     @enunciado_a_mostrar = @criptico.enunciado
-    @pistas_a_mostrar = Array.new
 
     # TODO: Refactor a un lugar mejor?
-    @pistas_a_mostrar << "Tipo de críptico: #{@criptico.tipo.to_s}" if @partida.pistas_usadas > 0
+    @mostrar_tipo_criptico = @partida.pistas_usadas > 0
 
     # TODO: Mejorar para evitar problemas si un substring matchea con un tag ya aplicado.
     if @partida.pistas_usadas > 1
       logger.debug "Definiciones: #{@criptico.definiciones.to_s}"
-      @criptico.definiciones.each do |definicion|
-        @enunciado_a_mostrar.gsub!(definicion, "<mark>#{definicion}</mark>")
-      end
+      marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "mark", @criptico.definiciones)
     end
 
     if @partida.pistas_usadas > 2
       logger.debug "Indicadores: #{@criptico.indicadores.to_s}"
-      @criptico.indicadores.each do |indicador|
-        @enunciado_a_mostrar.gsub!(indicador, "<em>#{indicador}</em>")
-      end
+      marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "em", @criptico.indicadores)
 
       logger.debug "Materiales: #{@criptico.materiales.to_s}"
-      @criptico.materiales.each do |material|
-        @enunciado_a_mostrar.gsub!(material, "<strong>#{material}</strong>")
-      end
+      marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "strong", @criptico.materiales)
     end
 
-    @pistas_a_mostrar << "Ayuda: #{@criptico.ayuda.to_s}" if @partida.pistas_usadas > 3
+    @mostrar_ayuda = @partida.pistas_usadas > 3
   end
 
   # Intentar, rendirse y mostrar pista modifican la partida. Son post, pero implementados custom.
@@ -75,7 +68,7 @@ class PartidasController < ApplicationController
     acierto = RealizarIntento.call(params[:respuesta], @partida, hora_intento, jugador_actual)
 
     # TODO: Llevar a alguna pantalla mejor si fue correcta
-    return redirect_to new_partida_path, notice: "Acertaste! Sumaste #{@partida.puntos} puntos. Felicitaciones!" if acierto
+    return redirect_to new_partida_path, notice: "Acertaste! La respuesta era '#{@partida.criptico.respuesta}'. Sumaste #{@partida.puntos} puntos." if acierto
     return redirect_to partidas_path, alert: "Respuesta incorrecta. Ya no quedan intentos." if !@partida.quedan_intentos?
     redirect_to partidas_path, alert: "Respuesta incorrecta. Intentá nuevamente!"
   end
@@ -96,5 +89,11 @@ class PartidasController < ApplicationController
   def requerir_partida_en_curso
     @partida = jugador_actual.partida_en_curso
     return redirect_to new_partida_path, alert: "No hay partida en curso." if !@partida
+  end
+
+  def marcar_pistas_en_enunciado!(enunciado, marcador, substrings)
+    substrings.each do |substring|
+      enunciado.gsub!(substring, "<#{marcador}>#{substring}</#{marcador}>")
+    end
   end
 end
