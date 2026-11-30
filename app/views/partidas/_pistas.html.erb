@@ -1,0 +1,12 @@
+<h2>¿Necesitás pistas?</h2>
+<% if @partida.quedan_intentos? && @partida.quedan_pistas? %>
+  <%= button_to :mostrar_pista, class: "btn btn-secondary" do %>
+    Mostrar pista
+  <% end %>
+<% end %>
+<% if @mostrar_tipo_criptico %>
+    <p><strong>Tipo de críptico:</strong> <%= @criptico.tipo.to_s %></p>
+<% end %>
+<% if @mostrar_ayuda %>
+    <p><strong>Ayuda:</strong> <%= @criptico.ayuda.to_s %></p>
+<% end %>

@@ -56,4 +56,9 @@ class Partida < ApplicationRecord
   def quedan_intentos?
     intentos < MAXIMO_INTENTOS
   end
+
+  def quedan_pistas?
+    # TODO: Qué se hace cuando el críptico no posee una de las pistas?
+    pistas_usadas < MAXIMO_PISTAS
+  end
 end

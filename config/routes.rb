@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :partidas, only: %i[new create show]
 
   post "intento", to: "partidas#intentar", as: :enviar_intento
+  post "mostrar_pista", to: "partidas#mostrar_pista", as: :mostrar_pista
   post "rendirse", to: "partidas#rendirse", as: :rendirse
 
   # Login del backend (generado con bin/rails generate authentication).
