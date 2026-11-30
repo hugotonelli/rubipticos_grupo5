@@ -7,7 +7,7 @@
 class PartidasController < ApplicationController
   allow_unauthenticated_access
   before_action :requerir_jugador
-  before_action :requerir_partida_en_curso, only: [:intentar, :mostrar_pista, :rendirse]
+  before_action :requerir_partida_en_curso, only: [ :intentar, :mostrar_pista, :rendirse ]
 
   def new
     # Si dejó una partida abierta, la retoma.
@@ -42,15 +42,15 @@ class PartidasController < ApplicationController
 
     # TODO: Mejorar para evitar problemas si un substring matchea con un tag ya aplicado.
     if @partida.pistas_usadas > 1
-      logger.debug "Definiciones: #{@criptico.definiciones.to_s}"
+      logger.debug "Definiciones: #{@criptico.definiciones}"
       marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "mark", @criptico.definiciones)
     end
 
     if @partida.pistas_usadas > 2
-      logger.debug "Indicadores: #{@criptico.indicadores.to_s}"
+      logger.debug "Indicadores: #{@criptico.indicadores}"
       marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "em", @criptico.indicadores)
 
-      logger.debug "Materiales: #{@criptico.materiales.to_s}"
+      logger.debug "Materiales: #{@criptico.materiales}"
       marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "strong", @criptico.materiales)
     end
 
@@ -88,7 +88,7 @@ class PartidasController < ApplicationController
   private
   def requerir_partida_en_curso
     @partida = jugador_actual.partida_en_curso
-    return redirect_to new_partida_path, alert: "No hay partida en curso." if !@partida
+    redirect_to new_partida_path, alert: "No hay partida en curso." if !@partida
   end
 
   def marcar_pistas_en_enunciado!(enunciado, marcador, substrings)
