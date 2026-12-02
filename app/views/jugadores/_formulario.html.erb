@@ -1,0 +1,25 @@
+<%# Lo usan new y edit: form_with hace POST si @jugador es nuevo y PATCH si ya existe. %>
+<%= form_with model: @jugador, url: jugador_path do |form| %>
+  <div class="mb-3">
+    <%= form.label :nombre, class: "form-label" %>
+    <%= form.text_field :nombre, required: true, autofocus: true, maxlength: 20, autocomplete: "off",
+                        class: "form-control #{"is-invalid" if @jugador.errors[:nombre].any?}" %>
+    <% @jugador.errors.full_messages_for(:nombre).each do |mensaje| %>
+      <div class="invalid-feedback"><%= mensaje %></div>
+    <% end %>
+    <div class="form-text">Entre 3 y 20 caracteres.</div>
+  </div>
+
+  <% if @sugerencia %>
+    <div class="alert alert-light border small">
+      Ese nombre ya está tomado. ¿Qué tal <strong><%= @sugerencia %></strong>?
+    </div>
+  <% end %>
+
+  <%= form.submit boton, class: "btn btn-danger" %>
+<% end %>
+
+<% if @sugerencia %>
+  <%= button_to "Usar #{@sugerencia}", jugador_path, method: @jugador.persisted? ? :patch : :post,
+                params: { jugador: { nombre: @sugerencia } }, class: "btn btn-outline-danger mt-2" %>
+<% end %>
