@@ -11,6 +11,8 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
   (administrador y editor de puntajes) y permisos por controlador.
 - Catálogo: validaciones del críptico y sincronización con la API (botón «Sincronizar ahora»,
   informe e historial). Backend de crípticos: filtros, estadísticas y activar o desactivar.
+  Backend de ajustes: configuración (URL de la fuente y bienvenida) y puntajes (puntos por tipo
+  y multiplicadores, también para el editor de puntajes).
 - Juego, arranque: elegir nombre (cookie firmada, sugerencia `Pedrito_2`), elegir dificultad,
   botón Jugar y la partida con el enunciado (retoma la partida abierta).
 
@@ -18,8 +20,7 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
 
 - Juego: responder (5 intentos), pistas, rendirse, resolver (puntaje y racha), cronómetro,
   Mi racha, cambiar nombre y «empezar como otro jugador».
-- Backend: usuarios, puntos por tipo y multiplicadores, configuración (URL de la fuente y
-  bienvenida), jugadores (listar, bloquear, reiniciar la tabla).
+- Backend: usuarios, jugadores (listar, bloquear, reiniciar la tabla).
 - Tabla de posiciones y la página «Cómo se juega» completa.
 
 ## Requisitos
@@ -194,6 +195,12 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
   y `to_s` devuelve el nombre para mostrar («Fácil», «Doble definición»).
 - **Configuración**: una sola fila (`Configuracion.actual`). Guarda la URL **completa** del
   catálogo y no solo la base, para poder apuntar también a `cryptics_with_errors.json`.
+  Se edita en `/admin/configuracion` (solo administradores); la URL tiene que ser http o https y
+  la bienvenida de hasta 1000 caracteres, en el modelo y en la base.
+- **Puntajes** (`/admin/puntajes`): puntos por tipo y multiplicadores, editables también por el
+  editor de puntajes. No se editan el nombre (es el de la API) ni el tiempo de referencia (lo fija
+  el enunciado). El multiplicador se guarda con 2 decimales. Las partidas ya resueltas conservan
+  sus puntos.
 - **Jugadores**: sin cuenta; los identifica un token (`has_secure_token`) que va en una cookie
   firmada. La racha se guarda en el jugador (`racha_actual`, `mejor_racha`, `ultimo_dia_jugado`)
   y `racha_vigente` la da por cortada si no jugó ayer ni hoy.
