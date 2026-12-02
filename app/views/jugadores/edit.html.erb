@@ -1,0 +1,31 @@
+<% content_for :title, "Mi jugador" %>
+
+<div class="row justify-content-center">
+  <div class="col-sm-10 col-md-7 col-lg-6">
+    <h1 class="h3 mb-4">Mi jugador</h1>
+
+    <section class="mb-5">
+      <h2 class="h5">Cambiar el nombre</h2>
+      <p class="text-body-secondary small">
+        Tu historial, tu racha y tus puntos se conservan: son tuyos, no del nombre.
+      </p>
+      <%= render "formulario", boton: "Guardar nombre" %>
+    </section>
+
+    <section class="border border-danger-subtle rounded-3 p-3">
+      <h2 class="h5">Empezar como otro jugador</h2>
+      <p class="small mb-2">
+        Este navegador se olvida de <strong><%= jugador_actual.nombre %></strong> y empezás de cero,
+        con un nombre nuevo.
+      </p>
+      <p class="small text-danger mb-3">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>No se puede deshacer:</strong> como no hay contraseña, nadie va a poder volver a jugar con
+        <%= jugador_actual.nombre %>. Su historial queda guardado y sigue contando en la tabla de posiciones.
+      </p>
+      <%= button_to "Empezar como otro jugador", jugador_path, method: :delete,
+                    class: "btn btn-outline-danger",
+                    data: { turbo_confirm: "¿Seguro? No vas a poder volver a jugar como #{jugador_actual.nombre}." } %>
+    </section>
+  </div>
+</div>

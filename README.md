@@ -15,11 +15,12 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
   y multiplicadores, también para el editor de puntajes).
 - Juego, arranque: elegir nombre (cookie firmada, sugerencia `Pedrito_2`), elegir dificultad,
   botón Jugar y la partida con el enunciado (retoma la partida abierta).
+- Mi jugador: cambiar el nombre y «empezar como otro jugador» (con aviso).
 
 **Falta**
 
 - Juego: responder (5 intentos), pistas, rendirse, resolver (puntaje y racha), cronómetro,
-  Mi racha, cambiar nombre y «empezar como otro jugador».
+  Mi racha.
 - Backend: usuarios, jugadores (listar, bloquear, reiniciar la tabla).
 - Tabla de posiciones y la página «Cómo se juega» completa.
 
@@ -213,6 +214,9 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
   cuenten como el mismo nombre, se guarda `nombre_clave` (el nombre en minúsculas calculado en
   Ruby) con índice único: el `lower()` de SQLite solo entiende letras sin tilde. Si ya tiene
   jugador, no puede crear otro sin pasar por el aviso de «empezar como otro jugador».
+- **Mi jugador** (`resource :jugador`): cambiar el nombre actualiza el mismo registro, así se
+  conservan el historial, la racha y los puntos. «Empezar como otro jugador» (`destroy`) borra solo
+  la cookie, después de un aviso; el jugador queda en la base y sigue en la tabla de posiciones.
 - **Empezar a jugar** (`IniciadorDePartida`): el críptico se asigna al azar recién al apretar
   «Jugar» (entre los activos de esa dificultad que el jugador no jugó), así no se guarda nada en el
   navegador mientras elige; antes de mostrar el botón ya se verifica que le queden crípticos. Un jugador tiene como máximo una partida en curso (validación + índice
