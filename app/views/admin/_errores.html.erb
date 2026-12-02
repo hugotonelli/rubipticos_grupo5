@@ -1,0 +1,11 @@
+<%# Errores de validación de un formulario del backend. %>
+<% if objeto.errors.any? %>
+  <div class="alert alert-danger">
+    <p class="mb-1">No se pudo guardar:</p>
+    <ul class="mb-0">
+      <% objeto.errors.full_messages.each do |mensaje| %>
+        <li><%= mensaje %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

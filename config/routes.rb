@@ -23,6 +23,12 @@ Rails.application.routes.draw do
     resources :sincronizaciones, only: %i[index create show]
     # Listado con filtros, detalle con estadísticas y activar/desactivar (update solo cambia `activo`).
     resources :cripticos, only: %i[index show update]
+    # Configuración general (hay una sola).
+    resource :configuracion, only: %i[edit update]
+    # Puntos por tipo y multiplicadores.
+    resources :puntajes, only: :index
+    resources :tipos, only: %i[edit update]
+    resources :dificultades, only: %i[edit update]
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

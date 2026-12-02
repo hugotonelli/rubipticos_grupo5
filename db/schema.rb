@@ -10,12 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_142602) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_151545) do
   create_table "configuraciones", force: :cascade do |t|
     t.string "url_fuente", null: false
     t.text "texto_bienvenida", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.check_constraint "length(texto_bienvenida) <= 1000", name: "configuraciones_bienvenida_largo"
+    t.check_constraint "url_fuente LIKE 'http://%' OR url_fuente LIKE 'https://%'", name: "configuraciones_url_http"
   end
 
   create_table "cripticos", force: :cascade do |t|

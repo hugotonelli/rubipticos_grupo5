@@ -7,8 +7,12 @@
   (<%= Current.user.administrador? ? "administrador" : "editor de puntajes" %>).
 </p>
 
-<%# TODO: sumar acá el acceso a configuración, jugadores y usuarios. %>
+<%# TODO: sumar acá el acceso a jugadores y usuarios. %>
 <div class="list-group">
+  <%= link_to admin_puntajes_path, class: "list-group-item list-group-item-action" do %>
+    <strong>Puntajes</strong>
+    <div class="small text-body-secondary">Puntos de cada tipo de críptico y multiplicador de cada dificultad.</div>
+  <% end %>
   <% if Current.user.administrador? %>
     <%= link_to admin_cripticos_path, class: "list-group-item list-group-item-action" do %>
       <strong>Crípticos</strong>
@@ -17,6 +21,10 @@
     <%= link_to admin_sincronizaciones_path, class: "list-group-item list-group-item-action" do %>
       <strong>Sincronización</strong>
       <div class="small text-body-secondary">Traer el catálogo de crípticos desde la fuente y ver los informes.</div>
+    <% end %>
+    <%= link_to edit_admin_configuracion_path, class: "list-group-item list-group-item-action" do %>
+      <strong>Configuración</strong>
+      <div class="small text-body-secondary">URL de la fuente de crípticos y texto de bienvenida.</div>
     <% end %>
   <% end %>
 </div>

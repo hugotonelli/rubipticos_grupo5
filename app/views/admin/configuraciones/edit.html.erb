@@ -1,0 +1,29 @@
+<% content_for :title, "Configuración" %>
+
+<div class="row">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-1">Configuración</h1>
+    <p class="text-body-secondary mb-4">Ajustes generales del juego.</p>
+
+    <%= form_with model: @configuracion, url: admin_configuracion_path do |form| %>
+      <%= render "admin/errores", objeto: @configuracion %>
+
+      <div class="mb-4">
+        <%= form.label :url_fuente, class: "form-label" %>
+        <%= form.url_field :url_fuente, required: true, class: "form-control" %>
+        <div class="form-text">
+          De acá trae el catálogo el botón «Sincronizar ahora». Puede ser la API de la cátedra
+          (<code><%= Configuracion::URL_CATEDRA %></code>), un fork en GitHub o un servidor local.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :texto_bienvenida, class: "form-label" %>
+        <%= form.text_area :texto_bienvenida, rows: 3, maxlength: 1000, class: "form-control" %>
+        <div class="form-text">Se muestra en la portada del sitio. Hasta 1000 caracteres.</div>
+      </div>
+
+      <%= form.submit "Guardar", class: "btn btn-danger" %>
+    <% end %>
+  </div>
+</div>

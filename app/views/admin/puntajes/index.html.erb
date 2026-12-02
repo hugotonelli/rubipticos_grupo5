@@ -1,0 +1,53 @@
+<% content_for :title, "Puntajes" %>
+
+<h1 class="h3 mb-1">Puntajes</h1>
+<p class="text-body-secondary mb-4">
+  La base del puntaje de un críptico es <strong>puntos del tipo × multiplicador de la dificultad</strong>.
+  Un cambio solo afecta a las partidas que se resuelvan después: las ya resueltas conservan sus puntos.
+</p>
+
+<div class="row g-4">
+  <section class="col-lg-7">
+    <h2 class="h6 text-uppercase text-body-secondary">Puntos por tipo</h2>
+    <table class="table table-hover align-middle">
+      <thead class="small text-body-secondary">
+        <tr>
+          <th class="fw-normal">Tipo</th>
+          <th class="fw-normal text-end">Puntos</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @tipos.each do |tipo| %>
+          <tr>
+            <td><%= tipo %></td>
+            <td class="text-end"><%= tipo.puntos %></td>
+            <td class="text-end"><%= link_to "Editar", edit_admin_tipo_path(tipo), class: "btn btn-sm btn-outline-secondary" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="col-lg-5">
+    <h2 class="h6 text-uppercase text-body-secondary">Multiplicador por dificultad</h2>
+    <table class="table table-hover align-middle">
+      <thead class="small text-body-secondary">
+        <tr>
+          <th class="fw-normal">Dificultad</th>
+          <th class="fw-normal text-end">Multiplicador</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @dificultades.each do |dificultad| %>
+          <tr>
+            <td><%= dificultad %></td>
+            <td class="text-end"><%= multiplicador_legible(dificultad.multiplicador) %></td>
+            <td class="text-end"><%= link_to "Editar", edit_admin_dificultad_path(dificultad), class: "btn btn-sm btn-outline-secondary" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+</div>

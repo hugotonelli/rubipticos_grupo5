@@ -20,7 +20,9 @@
             <% if Current.user.administrador? %>
               <li class="nav-item"><%= link_to "Crípticos", admin_cripticos_path, class: "nav-link" %></li>
               <li class="nav-item"><%= link_to "Sincronización", admin_sincronizaciones_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= link_to "Configuración", edit_admin_configuracion_path, class: "nav-link" %></li>
             <% end %>
+            <li class="nav-item"><%= link_to "Puntajes", admin_puntajes_path, class: "nav-link" %></li>
           </ul>
           <ul class="navbar-nav">
             <li class="nav-item"><%= link_to "Ver el sitio", root_path, class: "nav-link" %></li>

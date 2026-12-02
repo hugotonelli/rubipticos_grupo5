@@ -1,0 +1,26 @@
+<% content_for :title, "Puntos de #{@tipo}" %>
+
+<p class="small mb-3">
+  <%= link_to admin_puntajes_path, class: "link-secondary text-decoration-none" do %>
+    <i class="bi bi-arrow-left"></i> Puntajes
+  <% end %>
+</p>
+
+<div class="row">
+  <div class="col-sm-8 col-md-6 col-lg-4">
+    <h1 class="h3 mb-1"><%= @tipo %></h1>
+    <p class="text-body-secondary small mb-4"><%= @tipo.descripcion %></p>
+
+    <%= form_with model: @tipo, url: admin_tipo_path(@tipo) do |form| %>
+      <%= render "admin/errores", objeto: @tipo %>
+
+      <div class="mb-3">
+        <%= form.label :puntos, class: "form-label" %>
+        <%= form.number_field :puntos, required: true, min: 10, max: 1000, step: 1, class: "form-control" %>
+        <div class="form-text">Un número entero entre 10 y 1000.</div>
+      </div>
+
+      <%= form.submit "Guardar", class: "btn btn-danger" %>
+    <% end %>
+  </div>
+</div>
