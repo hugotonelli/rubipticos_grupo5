@@ -5,6 +5,7 @@
 # - requerir_jugador: before_action para las páginas que necesitan un jugador (por ejemplo, jugar).
 #   Un jugador bloqueado por nombre ofensivo no puede seguir: tiene que crear un jugador nuevo.
 # - recordar_jugador(jugador): guarda su token en la cookie.
+# - olvidar_jugador: borra la cookie («empezar como otro jugador»).
 module JugadorActual
   extend ActiveSupport::Concern
 
@@ -39,5 +40,10 @@ module JugadorActual
   def recordar_jugador(jugador)
     cookies.signed.permanent[COOKIE] = { value: jugador.token, httponly: true, same_site: :lax }
     @jugador_actual = jugador
+  end
+
+  def olvidar_jugador
+    cookies.delete(COOKIE)
+    @jugador_actual = nil
   end
 end
