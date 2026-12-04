@@ -1,0 +1,51 @@
+<% content_for :title, "Tabla de posiciones" %>
+
+<h1 class="h3 mb-3">Tabla de posiciones</h1>
+
+<ul class="nav nav-tabs mb-3">
+  <% PosicionesHelper::PESTANAS.each do |pestana, titulo| %>
+    <li class="nav-item">
+      <%= link_to titulo, posiciones_path(pestana: pestana, dificultad: @dificultad),
+                  class: "nav-link #{"active" if pestana == @pestana}" %>
+    </li>
+  <% end %>
+</ul>
+
+<% unless @pestana == "rachas" %>
+  <%= form_with url: posiciones_path, method: :get, class: "mb-3", data: { controller: "autoenvio" } do |form| %>
+    <%= form.hidden_field :pestana, value: @pestana %>
+    <%= form.label :dificultad, "Dificultad", class: "visually-hidden" %>
+    <%= form.select :dificultad, options_for_select(Dificultad::NOMBRES.invert.to_a, @dificultad),
+                    { include_blank: "Todas las dificultades" },
+                    class: "form-select form-select-sm w-auto", data: { action: "autoenvio#enviar" } %>
+    <noscript><%= form.submit "Filtrar", class: "btn btn-sm btn-secondary mt-2" %></noscript>
+  <% end %>
+<% end %>
+
+<% if @primeros.empty? %>
+  <p class="text-body-secondary">Todavía no hay nadie en esta tabla. <%= link_to "¡Sé el primero!", new_partida_path %></p>
+<% else %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="small text-body-secondary">
+        <tr>
+          <th class="fw-normal">#</th>
+          <th class="fw-normal">Jugador</th>
+          <th class="fw-normal text-end">Puntos</th>
+          <th class="fw-normal text-end d-none d-sm-table-cell">Resueltos</th>
+          <th class="fw-normal text-end d-none d-md-table-cell">Tiempo prom.</th>
+          <th class="fw-normal text-end d-none d-lg-table-cell">Sin pistas</th>
+          <th class="fw-normal text-end">Racha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= render partial: "fila", collection: @primeros, as: :fila %>
+      </tbody>
+      <% if @mi_fila && @mi_fila.posicion > TablaDePosiciones::PRIMEROS %>
+        <tfoot class="border-top border-2">
+          <%= render "fila", fila: @mi_fila %>
+        </tfoot>
+      <% end %>
+    </table>
+  </div>
+<% end %>
