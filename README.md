@@ -16,13 +16,15 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
 - Juego, arranque: elegir nombre (cookie firmada, sugerencia `Pedrito_2`), elegir dificultad,
   botón Jugar y la partida con el enunciado (retoma la partida abierta).
 - Mi jugador: cambiar el nombre y «empezar como otro jugador» (con aviso).
+- Juego: responder (5 intentos), pistas, rendirse y resolver con puntaje y racha.
+- Mi racha (racha, mejor racha, puntos e historial) y tabla de posiciones (esta semana,
+  histórico y mejores rachas, filtro por dificultad, insignias y jugador actual resaltado).
 
 **Falta**
 
-- Juego: responder (5 intentos), pistas, rendirse, resolver (puntaje y racha), cronómetro,
-  Mi racha.
+- Juego: cronómetro, pantalla de resultado (respuesta y explicación) y mínimo de 10 puntos.
 - Backend: usuarios, jugadores (listar, bloquear, reiniciar la tabla).
-- Tabla de posiciones y la página «Cómo se juega» completa.
+- La página «Cómo se juega» completa.
 
 ## Requisitos
 
@@ -204,7 +206,18 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
   sus puntos.
 - **Jugadores**: sin cuenta; los identifica un token (`has_secure_token`) que va en una cookie
   firmada. La racha se guarda en el jugador (`racha_actual`, `mejor_racha`, `ultimo_dia_jugado`)
-  y `racha_vigente` la da por cortada si no jugó ayer ni hoy.
+  y `racha_vigente` la da por cortada (0) si no jugó ayer ni hoy.
+- **Rachas**: un día cuenta como jugado cuando termina una partida, resuelta o rendida (el
+  enunciado habla de «días jugados»). `Jugador#registrar_dia_jugado` suma 1 si jugó ayer, vuelve a
+  1 si salteó un día y no hace nada si ya jugó hoy. Al resolver se llama antes de calcular los
+  puntos, así el factor de racha cuenta el día de hoy (1 día = 1,05).
+- **Tabla de posiciones** (`TablaDePosiciones` arma una `FilaDePosicion` por jugador, una clase
+  común sin tabla). Ordena por puntos y desempata por menor tiempo promedio. «Esta semana» cuenta
+  desde el lunes. «Mejores rachas» ordena por racha activa y desempata por mejor racha; el filtro
+  de dificultad solo se aplica a las pestañas de puntos. *Sin pistas* es el porcentaje de
+  partidas terminadas que resolvió sin pedir pistas. Insignia según la mejor racha: bronce
+  (3 días), plata (7) y oro (10, donde llega el bonus máximo). Los números se calculan en Ruby
+  sobre las partidas de cada jugador: más simple de leer, y con los datos del TP alcanza.
 - **Jugador actual**: el concern `JugadorActual` (incluido en `ApplicationController`) lee el token
   de la cookie firmada `jugador_token` y da `jugador_actual` en controladores y vistas;
   `before_action :requerir_jugador` manda a elegir nombre si todavía no tiene. Un jugador
