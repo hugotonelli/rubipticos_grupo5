@@ -53,6 +53,14 @@ class Partida < ApplicationRecord
     (finalizada_at - iniciada_at).round
   end
 
+  # Termina la partida sin puntos. El día igual cuenta para la racha.
+  def rendirse!
+    transaction do
+      update!(estado: :rendida, puntos: 0, finalizada_at: Time.current)
+      jugador.registrar_dia_jugado
+    end
+  end
+
   def quedan_intentos?
     intentos < MAXIMO_INTENTOS
   end

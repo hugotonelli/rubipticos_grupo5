@@ -19,18 +19,6 @@ module Admin
       end
     end
 
-    # 75 => "1 min 15 s"; nil => "—".
-    def duracion(segundos)
-      return "—" if segundos.nil?
-
-      minutos, resto = segundos.divmod(60)
-      minutos.positive? ? "#{minutos} min #{resto} s" : "#{resto} s"
-    end
-
-    def porcentaje(valor)
-      valor.nil? ? "—" : "#{valor} %"
-    end
-
     # Botón que activa o desactiva el críptico (PATCH a update).
     def boton_activar_desactivar(criptico, clase: "btn btn-sm")
       activar = !criptico.activo?

@@ -1,0 +1,65 @@
+<% content_for :title, "Mi racha" %>
+
+<h1 class="h3 mb-1">Mi racha</h1>
+<p class="text-body-secondary mb-4">
+  <% if @jugador.racha_vigente.zero? %>
+    Terminá un críptico hoy para empezar una racha.
+  <% elsif @jugador.ultimo_dia_jugado == Date.current %>
+    Ya jugaste hoy. ¡Volvé mañana para seguir sumando!
+  <% else %>
+    Jugá hoy para no perder tu racha de <%= dias(@jugador.racha_vigente) %>.
+  <% end %>
+</p>
+
+<div class="row row-cols-2 row-cols-md-4 g-2 mb-4">
+  <% { "Racha actual" => dias(@jugador.racha_vigente),
+       "Mejor racha" => dias(@jugador.mejor_racha),
+       "Puntos" => @jugador.puntos_totales,
+       "Crípticos resueltos" => @jugador.cripticos_resueltos }.each do |titulo, valor| %>
+    <div class="col">
+      <div class="border rounded-3 px-3 py-2 h-100">
+        <div class="fs-4 fw-semibold"><%= valor %></div>
+        <div class="small text-body-secondary"><%= titulo %></div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<h2 class="h6 text-uppercase text-body-secondary">Historial</h2>
+
+<% if @partidas.empty? %>
+  <p class="text-body-secondary">Todavía no terminaste ninguna partida. <%= link_to "¡A jugar!", new_partida_path %></p>
+<% else %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="small text-body-secondary">
+        <tr>
+          <th class="fw-normal">Fecha</th>
+          <th class="fw-normal">Críptico</th>
+          <th class="fw-normal d-none d-md-table-cell">Dificultad</th>
+          <th class="fw-normal">Resultado</th>
+          <th class="fw-normal text-end">Puntos</th>
+          <th class="fw-normal text-end d-none d-md-table-cell">Tiempo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @partidas.each do |partida| %>
+          <tr>
+            <td class="text-nowrap small"><%= l(partida.finalizada_at, format: :short) %></td>
+            <td><%= link_to partida.criptico.enunciado, partida_path(partida), class: "link-body-emphasis" %></td>
+            <td class="d-none d-md-table-cell small"><%= partida.criptico.dificultad %></td>
+            <td>
+              <% if partida.resuelta? %>
+                <span class="badge text-bg-success">Resuelta</span>
+              <% else %>
+                <span class="badge text-bg-secondary">Rendida</span>
+              <% end %>
+            </td>
+            <td class="text-end"><%= partida.puntos %></td>
+            <td class="text-end d-none d-md-table-cell small"><%= duracion(partida.segundos) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

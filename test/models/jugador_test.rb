@@ -22,9 +22,59 @@ class JugadorTest < ActiveSupport::TestCase
   test "la racha se corta si no jugó ayer ni hoy" do
     jugador = jugadores(:pedrito)
     assert_equal 4, jugador.racha_vigente
-    # TODO: Corregir si el día de hoy también debe contabilizarse desde el primer momento.
     assert_equal 4, jugador.racha_vigente(Date.current + 1)
-    assert_equal 1, jugador.racha_vigente(Date.current + 2)
+    assert_equal 0, jugador.racha_vigente(Date.current + 2)
+  end
+
+  test "un jugador que nunca jugó no tiene racha" do
+    assert_equal 0, Jugador.create!(nombre: "Nuevo").racha_vigente
+  end
+
+  test "el primer día jugado empieza la racha en 1" do
+    jugador = Jugador.create!(nombre: "Nuevo")
+    jugador.registrar_dia_jugado
+
+    assert_equal 1, jugador.reload.racha_actual
+    assert_equal 1, jugador.mejor_racha
+    assert_equal Date.current, jugador.ultimo_dia_jugado
+  end
+
+  test "jugar de nuevo el mismo día no suma" do
+    jugador = jugadores(:pedrito) # ya jugó hoy, con racha 4
+    jugador.registrar_dia_jugado
+
+    assert_equal 4, jugador.reload.racha_actual
+  end
+
+  test "jugar al día siguiente suma 1" do
+    jugador = jugadores(:pedrito)
+    jugador.registrar_dia_jugado(Date.current + 1)
+
+    assert_equal 5, jugador.reload.racha_actual
+    assert_equal 6, jugador.mejor_racha
+  end
+
+  test "si saltea un día, la racha vuelve a 1 y la mejor se conserva" do
+    jugador = jugadores(:pedrito)
+    jugador.registrar_dia_jugado(Date.current + 2)
+
+    assert_equal 1, jugador.reload.racha_actual
+    assert_equal 6, jugador.mejor_racha
+  end
+
+  test "si supera su mejor racha, la mejor se actualiza" do
+    jugador = jugadores(:pedrito)
+    jugador.update!(racha_actual: 6)
+    jugador.registrar_dia_jugado(Date.current + 1)
+
+    assert_equal 7, jugador.reload.mejor_racha
+  end
+
+  test "puntos totales y crípticos resueltos salen de sus partidas resueltas" do
+    jugador = jugadores(:pedrito)
+
+    assert_equal 100, jugador.puntos_totales
+    assert_equal 1, jugador.cripticos_resueltos
   end
 
   test "visibles no incluye a los bloqueados" do

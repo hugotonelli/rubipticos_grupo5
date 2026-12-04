@@ -37,11 +37,33 @@ class Jugador < ApplicationRecord
     partidas.en_curso.first
   end
 
-  # Racha que cuenta hoy: si el último día jugado fue antes de ayer, la racha se cortó.
+  # Racha para mostrar: si no jugó ni hoy ni ayer, se cortó y vale 0.
   def racha_vigente(hoy = Date.current)
-    return 1 if ultimo_dia_jugado.nil? || ultimo_dia_jugado < hoy - 1
+    return 0 if ultimo_dia_jugado.nil? || ultimo_dia_jugado < hoy - 1
 
     racha_actual
+  end
+
+  # Cuenta el día de hoy en la racha. Se llama cada vez que termina una partida (resuelta o rendida).
+  def registrar_dia_jugado(hoy = Date.current)
+    return if ultimo_dia_jugado == hoy
+
+    if ultimo_dia_jugado == hoy - 1
+      self.racha_actual += 1
+    else
+      self.racha_actual = 1
+    end
+    self.mejor_racha = racha_actual if racha_actual > mejor_racha
+    self.ultimo_dia_jugado = hoy
+    save!
+  end
+
+  def puntos_totales
+    partidas.resuelta.sum(:puntos)
+  end
+
+  def cripticos_resueltos
+    partidas.resuelta.count
   end
 
   private

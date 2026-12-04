@@ -49,6 +49,18 @@ class PartidaTest < ActiveSupport::TestCase
     assert_equal 60, estadisticas[:tiempo_promedio]     # la resuelta del fixture tardó 1 minuto
   end
 
+  test "rendirse termina la partida con 0 puntos y cuenta el día para la racha" do
+    jugador = Jugador.create!(nombre: "Rendido")
+    partida = Partida.create!(jugador: jugador, criptico: cripticos(:camisa), iniciada_at: 1.minute.ago)
+
+    partida.rendirse!
+
+    assert partida.reload.rendida?
+    assert_equal 0, partida.puntos
+    assert_not_nil partida.finalizada_at
+    assert_equal 1, jugador.reload.racha_actual
+  end
+
   test "un críptico sin partidas no tiene estadísticas" do
     assert_equal Partida::SIN_ESTADISTICAS, cripticos(:camisa).estadisticas
   end

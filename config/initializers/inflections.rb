@@ -18,5 +18,6 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular "jugador", "jugadores"
   inflect.irregular "material", "materiales"
   inflect.irregular "pista", "pistas"
+  inflect.irregular "posicion", "posiciones"
   inflect.irregular "sincronizacion", "sincronizaciones"
 end

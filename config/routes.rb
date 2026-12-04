@@ -6,6 +6,10 @@ Rails.application.routes.draw do
   resource :jugador, only: %i[new create edit update destroy]
   # Jugar: elegir dificultad (new), «Jugar» (create) y la partida (show).
   resources :partidas, only: %i[new create show]
+  # Mi racha (la del jugador actual).
+  resource :racha, only: :show
+  # Tabla de posiciones.
+  resources :posiciones, only: :index
 
   post "intento", to: "partidas#intentar", as: :enviar_intento
   post "mostrar_pista", to: "partidas#mostrar_pista", as: :mostrar_pista

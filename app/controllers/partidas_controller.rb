@@ -81,8 +81,8 @@ class PartidasController < ApplicationController
   end
 
   def rendirse
-    @partida.update!(estado: :rendida, puntos: 0, finalizada_at: Time.current)
-    redirect_to partidas_path, notice: "Qué pena! Mejor suerte la próxima!"
+    @partida.rendirse!
+    redirect_to partida_path(@partida), notice: "Qué pena! Mejor suerte la próxima!"
   end
 
   private
