@@ -1,11 +1,5 @@
-# Base de todos los controladores del backend (/admin).
-#
-# - Exige login (lo hace ApplicationController con el concern Authentication).
-# - Rechaza usuarios desactivados.
-# - Por defecto, solo deja pasar administradores. Un controlador que también puede usar
-#   el editor de puntajes lo declara con `permitir_editor_de_puntajes`.
-#
-# Los permisos se controlan acá, en el servidor: ocultar links del menú no alcanza.
+# Base del backend: exige login, rechaza usuarios desactivados y por defecto solo deja pasar
+# administradores. Las secciones del editor de puntajes llaman a permitir_editor_de_puntajes.
 module Admin
   class BaseController < ApplicationController
     layout "admin"

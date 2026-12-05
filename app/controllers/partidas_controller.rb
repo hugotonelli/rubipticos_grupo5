@@ -1,22 +1,16 @@
-# Flujo de partida del sitio público (escrito a mano, no es un ABM):
-#   new    → elegir dificultad; con ?dificultad=… muestra el botón «Jugar»
-#   create → «Jugar»: asigna el críptico al azar y arranca el reloj (IniciadorDePartida)
-#   show   → la partida: enunciado y enumeración (nunca la respuesta antes de terminar)
-#
-# TODO: intentos, pistas, rendirse y resolver.
+# Flujo de partida del sitio público (escrito a mano, no es un ABM).
 class PartidasController < ApplicationController
   allow_unauthenticated_access
   before_action :requerir_jugador
-  before_action :requerir_partida_en_curso, only: [ :intentar, :mostrar_pista, :rendirse ]
+  before_action :set_partida_en_curso, only: %i[intentar pedir_pista rendirse]
 
   def new
     # Si dejó una partida abierta, la retoma.
     en_curso = jugador_actual.partida_en_curso
     return redirect_to partida_path(en_curso) if en_curso
 
-    @dificultad = Dificultad.find_by(nombre: params[:dificultad])
+    @dificultad = Dificultad.find_by(nombre: params[:dificultad].to_s)
     @dificultades = Dificultad.order(:multiplicador)
-    # Antes de mostrar «Jugar», se verifica que le queden crípticos de esa dificultad.
     @quedan_cripticos = @dificultad && Criptico.disponibles_para(jugador_actual, @dificultad).exists?
   end
 
@@ -31,69 +25,43 @@ class PartidasController < ApplicationController
   end
 
   def show
-    # Solo sus propias partidas: la de otro jugador da 404.
-    # TODO: Arreglar ActiveRecord::RecordNotFound cuando se pasa un id que no existe
+    # Solo sus propias partidas: la de otro jugador (o un id que no existe) da 404.
     @partida = jugador_actual.partidas.includes(criptico: %i[tipo dificultad]).find(params.expect(:id))
     @criptico = @partida.criptico
-    @enunciado_a_mostrar = @criptico.enunciado
-
-    # TODO: Refactor a un lugar mejor?
-    @mostrar_tipo_criptico = @partida.pistas_usadas > 0
-
-    # TODO: Mejorar para evitar problemas si un substring matchea con un tag ya aplicado.
-    if @partida.pistas_usadas > 1
-      logger.debug "Definiciones: #{@criptico.definiciones}"
-      marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "mark", @criptico.definiciones)
-    end
-
-    if @partida.pistas_usadas > 2
-      logger.debug "Indicadores: #{@criptico.indicadores}"
-      marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "em", @criptico.indicadores)
-
-      logger.debug "Materiales: #{@criptico.materiales}"
-      marcar_pistas_en_enunciado!(@enunciado_a_mostrar, "strong", @criptico.materiales)
-    end
-
-    @mostrar_ayuda = @partida.pistas_usadas > 3
   end
 
-  # Intentar, rendirse y mostrar pista modifican la partida. Son post, pero implementados custom.
   def intentar
-    # Antes de procesar me quedo en qué momento llegó el intento, por si es la respuesta correcta.
+    # La hora se toma al llegar el intento: es la que cuenta para el tiempo oficial.
     hora_intento = Time.current
+    acierto = RealizarIntento.call(params[:respuesta].to_s, @partida, hora_intento, jugador_actual)
 
-    # TODO: Definir si el usuario debe obligatoriamente rendirse si no quedan intentos.
-    return redirect_to partidas_path, alert: "Mala suerte! Ya no quedan intentos." if !@partida.quedan_intentos?
-
-    acierto = RealizarIntento.call(params[:respuesta], @partida, hora_intento, jugador_actual)
-
-    # TODO: Llevar a alguna pantalla mejor si fue correcta
-    return redirect_to new_partida_path, notice: "Acertaste! La respuesta era '#{@partida.criptico.respuesta}'. Sumaste #{@partida.puntos} puntos." if acierto
-    return redirect_to partidas_path, alert: "Respuesta incorrecta. Ya no quedan intentos." if !@partida.quedan_intentos?
-    redirect_to partidas_path, alert: "Respuesta incorrecta. Intentá nuevamente!"
+    if acierto
+      redirect_to partida_path(@partida), notice: "¡Acertaste! Sumaste #{@partida.puntos} puntos.", status: :see_other
+    elsif @partida.terminada?
+      redirect_to partida_path(@partida), alert: "Se terminaron los intentos.", status: :see_other
+    else
+      redirect_to partida_path(@partida), alert: "Respuesta incorrecta. ¡Probá de nuevo!", status: :see_other
+    end
   end
 
-  def mostrar_pista
-    return redirect_to partidas_path, alert: "No quedan más pistas." if !@partida.quedan_pistas?
-
-    @partida.increment!(:pistas_usadas)
-    redirect_to partidas_path, notice: "Nueva pista!"
+  def pedir_pista
+    if @partida.pedir_pista!
+      redirect_to partida_path(@partida), status: :see_other
+    else
+      redirect_to partida_path(@partida), alert: "No quedan más pistas.", status: :see_other
+    end
   end
 
   def rendirse
     @partida.rendirse!
-    redirect_to partida_path(@partida), notice: "Qué pena! Mejor suerte la próxima!"
+    redirect_to partida_path(@partida), status: :see_other
   end
 
   private
-  def requerir_partida_en_curso
-    @partida = jugador_actual.partida_en_curso
-    redirect_to new_partida_path, alert: "No hay partida en curso." if !@partida
-  end
 
-  def marcar_pistas_en_enunciado!(enunciado, marcador, substrings)
-    substrings.each do |substring|
-      enunciado.gsub!(substring, "<#{marcador}>#{substring}</#{marcador}>")
-    end
+  # Solo sus propias partidas, y solo si siguen en curso.
+  def set_partida_en_curso
+    @partida = jugador_actual.partidas.find(params.expect(:id))
+    redirect_to partida_path(@partida), alert: "Esta partida ya terminó.", status: :see_other unless @partida.en_curso?
   end
 end

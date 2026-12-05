@@ -88,4 +88,91 @@ class PartidasControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", { text: "Jugar", count: 0 }
     assert_select ".alert", /Ya jugaste todos/
   end
+
+  test "responder mal vuelve a la partida, sin mostrar la respuesta" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+    partida = Partida.last
+
+    post intentar_partida_path(Partida.last), params: { respuesta: "PANTALON" }
+
+    assert_redirected_to partida_path(partida)
+    follow_redirect!
+    assert_select ".alert", /incorrecta/
+    assert_no_match "CAMISA", response.body
+  end
+
+  test "al resolver muestra los puntos, la respuesta y la explicación" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+
+    post intentar_partida_path(Partida.last), params: { respuesta: "camisa" }
+    follow_redirect!
+
+    assert Partida.last.resuelta?
+    assert_select "strong", "CAMISA"
+    assert_match "CA + MI + SA", response.body
+  end
+
+  test "al rendirse muestra la respuesta y la explicación" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+
+    post rendirse_partida_path(Partida.last)
+    follow_redirect!
+
+    assert Partida.last.rendida?
+    assert_select "strong", "CAMISA"
+  end
+
+  test "agotar los 5 intentos termina la partida como rendida" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+
+    5.times { post intentar_partida_path(Partida.last), params: { respuesta: "nada" } }
+
+    partida = Partida.last
+    assert partida.rendida?
+    assert_equal 0, partida.puntos
+  end
+
+  test "pedir pista vuelve a la partida y muestra el tipo" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+    partida = Partida.last
+
+    post pedir_pista_partida_path(partida)
+    assert_redirected_to partida_path(partida)
+    follow_redirect!
+
+    assert_match "Contenedor", response.body
+    assert_select "button", "Siguiente pista: Definición"
+  end
+
+  test "una dificultad con formato raro en la URL muestra la elección de dificultad" do
+    jugar_como @jugador
+
+    get new_partida_path, params: { dificultad: { a: "b" } }
+
+    assert_response :success
+    assert_select "h1", "¿Qué dificultad querés?"
+  end
+
+  test "no se puede responder la partida de otro jugador" do
+    jugar_como @jugador
+
+    post intentar_partida_path(partidas(:pedrito_mora)), params: { respuesta: "MORA" }
+
+    assert_response :not_found
+  end
+
+  test "no se puede seguir jugando una partida terminada" do
+    jugar_como jugadores(:pedrito)
+    partida = partidas(:pedrito_mora)
+
+    post pedir_pista_partida_path(partida)
+
+    assert_redirected_to partida_path(partida)
+    assert_equal "Esta partida ya terminó.", flash[:alert]
+  end
 end

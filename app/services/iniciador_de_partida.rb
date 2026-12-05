@@ -1,11 +1,5 @@
-# Empieza una partida: elige al azar un críptico activo de la dificultad pedida que el jugador
-# todavía no haya jugado, y arranca el reloj (iniciada_at, medido en el servidor).
-#
-#   partida = IniciadorDePartida.call(jugador: jugador_actual, dificultad: "facil")
-#   partida.persisted?  # => false si no quedan crípticos o la dificultad no existe (ver partida.errors)
-#
-# El críptico se asigna recién al apretar «Jugar»: así no hay que guardar nada en el navegador
-# mientras el jugador decide. Antes de mostrar el botón, la pantalla ya verifica que queden crípticos.
+# Empieza una partida con un críptico al azar de la dificultad elegida que el jugador no jugó.
+# Se asigna al apretar «Jugar», así no hay que guardar nada en el navegador mientras elige.
 class IniciadorDePartida
   def self.call(jugador:, dificultad:)
     new(jugador: jugador, dificultad: dificultad).call
@@ -35,8 +29,7 @@ class IniciadorDePartida
     end
     partida
   rescue ActiveRecord::RecordNotUnique
-    # Otro pedido del mismo jugador (otra pestaña, doble clic) empezó una partida al mismo tiempo:
-    # la base rechazó la segunda por el índice único. Se retoma la que quedó.
+    # Dos «Jugar» a la vez (otra pestaña): la base rechaza la segunda y se retoma la primera.
     Partida.en_curso.find_by(jugador: @jugador) || partida
   end
 

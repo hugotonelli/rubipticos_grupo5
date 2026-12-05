@@ -16,13 +16,14 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
 - Juego, arranque: elegir nombre (cookie firmada, sugerencia `Pedrito_2`), elegir dificultad,
   botón Jugar y la partida con el enunciado (retoma la partida abierta).
 - Mi jugador: cambiar el nombre y «empezar como otro jugador» (con aviso).
-- Juego: responder (5 intentos), pistas, rendirse y resolver con puntaje y racha.
+- Juego: responder (5 intentos), pistas (las vacías se saltean), rendirse y resolver con
+  puntaje y racha; al terminar se ven la respuesta y la explicación.
 - Mi racha (racha, mejor racha, puntos e historial) y tabla de posiciones (esta semana,
   histórico y mejores rachas, filtro por dificultad, insignias y jugador actual resaltado).
 
 **Falta**
 
-- Juego: cronómetro, pantalla de resultado (respuesta y explicación) y mínimo de 10 puntos.
+- Juego: cronómetro.
 - Backend: usuarios, jugadores (listar, bloquear, reiniciar la tabla).
 - La página «Cómo se juega» completa.
 
@@ -207,10 +208,18 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
 - **Jugadores**: sin cuenta; los identifica un token (`has_secure_token`) que va en una cookie
   firmada. La racha se guarda en el jugador (`racha_actual`, `mejor_racha`, `ultimo_dia_jugado`)
   y `racha_vigente` la da por cortada (0) si no jugó ayer ni hoy.
-- **Rachas**: un día cuenta como jugado cuando termina una partida, resuelta o rendida (el
-  enunciado habla de «días jugados»). `Jugador#registrar_dia_jugado` suma 1 si jugó ayer, vuelve a
+- **Rachas**: un día cuenta solo si el jugador resolvió al menos un críptico (rendirse no
+  cuenta), como respondió la cátedra en el foro. `Jugador#registrar_dia_jugado` suma 1 si jugó ayer, vuelve a
   1 si salteó un día y no hace nada si ya jugó hoy. Al resolver se llama antes de calcular los
   puntos, así el factor de racha cuenta el día de hoy (1 día = 1,05).
+- **Pistas**: `Partida#pistas_disponibles` arma las pistas en orden y saltea las que no tienen
+  nada que mostrar (por ejemplo, indicador y material en una doble definición). `pistas_usadas`
+  cuenta solo las que se mostraron, así las vacías no restan puntos, como respondió la cátedra.
+- **Rutas de la partida**: responder, pedir pista y rendirse son acciones REST sobre la partida
+  (`POST /partidas/:id/intentar`, `/pedir_pista`, `/rendirse`). Solo sobre partidas propias y
+  en curso.
+- **Agotar los 5 intentos** termina la partida como si se hubiera rendido: 0 puntos y se ve la
+  respuesta (el enunciado no lo define).
 - **Tabla de posiciones** (`TablaDePosiciones` arma una `FilaDePosicion` por jugador, una clase
   común sin tabla). Ordena por puntos y desempata por menor tiempo promedio. «Esta semana» cuenta
   desde el lunes. «Mejores rachas» ordena por racha activa y desempata por mejor racha; el filtro

@@ -1,8 +1,4 @@
-# Propone un nombre libre parecido al pedido, para cuando ya está tomado:
-#
-#   SugeridorDeNombre.call("Pedrito")  # => "Pedrito_2" (o "Pedrito_3" si ese también está tomado)
-#
-# Respeta el largo máximo del nombre (20): si hace falta, acorta el original.
+# Si el nombre está tomado, propone Pedrito_2, Pedrito_3... sin pasarse de 20 caracteres.
 class SugeridorDeNombre
   LARGO_MAXIMO = 20
 

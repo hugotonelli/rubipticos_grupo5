@@ -1,0 +1,17 @@
+<div class="card mx-auto" style="max-width: 36rem;">
+  <div class="card-body text-center">
+    <% if @partida.resuelta? %>
+      <p class="h4 text-success mb-1">¡Resuelto!</p>
+      <p class="mb-3"><%= @partida.puntos %> puntos · <%= @partida.segundos %> segundos · <%= @partida.pistas_usadas %> pistas</p>
+    <% else %>
+      <p class="h4 text-body-secondary mb-3">Sin puntos esta vez</p>
+    <% end %>
+
+    <p class="mb-1">La respuesta era <strong><%= @criptico.respuesta %></strong></p>
+    <% if @criptico.explicacion.present? %>
+      <p class="text-body-secondary"><%= @criptico.explicacion %></p>
+    <% end %>
+
+    <%= link_to "Jugar otro", new_partida_path, class: "btn btn-danger mt-2" %>
+  </div>
+</div>

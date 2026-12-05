@@ -1,18 +1,17 @@
 class CalculoDePuntos
-  # TODO: Agregar tests
+  # puntos = base × tiempo × pistas × racha, redondeado. Un críptico resuelto da como mínimo 10.
+  PUNTOS_MINIMOS = 10
+  FACTOR_TIEMPO_MINIMO = 0.25
+  FACTOR_RACHA_MAXIMO = 1.5
 
-  # El factor podría ser calculado como 1 - (pistas * 0.2), pero este hash simplifica el código.
-  FACTOR_TIEMPO_MINIMO = Float(0.25)
-
+  # Cada pista resta 0,2. Con el hash queda a la vista la tabla del enunciado.
   FACTORES_PISTAS = {
-    0 => Float(1),
-    1 => Float(0.8),
-    2 => Float(0.6),
-    3 => Float(0.4),
-    4 => Float(0.2)
-  }
-
-  FACTOR_RACHA_MAXIMO = Float(1.5)
+    0 => 1.0,
+    1 => 0.8,
+    2 => 0.6,
+    3 => 0.4,
+    4 => 0.2
+  }.freeze
 
   def self.call(puntos_tipo, multiplicador_dificultad, tiempo_inicio, tiempo_fin, tiempo_referencia, pistas_usadas, dias_racha)
     new(puntos_tipo, multiplicador_dificultad, tiempo_inicio, tiempo_fin, tiempo_referencia, pistas_usadas, dias_racha).call
@@ -29,42 +28,24 @@ class CalculoDePuntos
   end
 
   def call
-    Rails.logger.debug "Comienza el cálculo de puntos"
-    # Base
     base = @puntos_tipo * @multiplicador_dificultad
-    Rails.logger.debug "base (#{base}) = puntos tipo (#{@puntos_tipo}) * multiplicador dificultad (#{@multiplicador_dificultad})"
+    puntos = base * factor_tiempo * FACTORES_PISTAS.fetch(@pistas_usadas) * factor_racha
 
-    # Factor de tiempo
-    # El resultado de la resta de fin - inicio ya está en segundos
-    tiempo_final = (@tiempo_fin - @tiempo_inicio).to_f
-    Rails.logger.debug "tiempo final (#{tiempo_final} segundos); tiempo referencia (#{@tiempo_referencia} segundos)"
+    [ puntos.round, PUNTOS_MINIMOS ].max
+  end
 
-    if tiempo_final <= @tiempo_referencia
-      factor_tiempo = Float(1)
-    else
-      factor_tiempo = @tiempo_referencia / tiempo_final
-    end
+  private
 
-    factor_tiempo = FACTOR_TIEMPO_MINIMO if factor_tiempo < FACTOR_TIEMPO_MINIMO
-    Rails.logger.debug "factor tiempo (#{factor_tiempo})"
+  # Dentro del tiempo de referencia vale 1; si tarda más, referencia ÷ tiempo, nunca menos de 0,25.
+  def factor_tiempo
+    segundos = (@tiempo_fin - @tiempo_inicio).to_f
+    return 1.0 if segundos <= @tiempo_referencia
 
-    # Factor de pistas
-    Rails.logger.debug "pistas usadas (#{@pistas_usadas})"
-    factor_pistas = FACTORES_PISTAS[@pistas_usadas]
-    Rails.logger.debug "factor pistas (#{factor_pistas})"
+    [ @tiempo_referencia / segundos, FACTOR_TIEMPO_MINIMO ].max
+  end
 
-    # Factor de racha
-    Rails.logger.debug "días racha (#{@dias_racha})"
-    factor_racha = 1 + (@dias_racha * Float(0.05))
-    factor_racha = FACTOR_RACHA_MAXIMO if factor_racha > FACTOR_RACHA_MAXIMO
-    Rails.logger.debug "factor racha (#{factor_racha})"
-
-    # puntos = base * tiempo * pistas * racha
-    puntos = base * factor_tiempo * factor_pistas * factor_racha
-    Rails.logger.debug "puntos = #{base} * #{factor_tiempo} * #{factor_pistas} * #{factor_racha}"
-    Rails.logger.debug "Puntos sin redondeo: #{puntos}"
-    puntos = puntos.round
-    Rails.logger.debug "Puntos finales: #{puntos}"
-    puntos
+  # Cada día de racha suma 0,05, hasta 1,5.
+  def factor_racha
+    [ 1 + (@dias_racha * 0.05), FACTOR_RACHA_MAXIMO ].min
   end
 end

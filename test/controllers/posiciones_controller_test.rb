@@ -44,4 +44,10 @@ class PosicionesControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", 20
     assert_select "tfoot tr.table-warning td", "21"
   end
+
+  test "una dificultad con formato raro en la URL no rompe la página" do
+    get posiciones_path, params: { dificultad: { a: "b" }, pestana: { c: "d" } }
+
+    assert_response :success
+  end
 end

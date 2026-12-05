@@ -1,30 +1,28 @@
-# Jugador del sitio público. Lo identifica un token (guardado en una cookie firmada), no el nombre:
-# por eso puede cambiar de nombre sin perder su historial, su racha ni sus puntos.
+# Lo identifica el token, no el nombre: puede cambiarlo sin perder historial, racha ni puntos.
 class Jugador < ApplicationRecord
   has_secure_token :token
   has_many :partidas, dependent: :restrict_with_error
 
-  normalizes :nombre, with: ->(nombre) { nombre.strip }
+  # Espacios invisibles (no separable, ancho cero) que strip no saca.
+  INVISIBLES = "\u00A0\u200B\u200C\u200D\u2060\uFEFF".freeze
 
-  # El nombre en minúsculas (calculado en Ruby, que entiende Ñ y tildes): es lo que tiene que ser
-  # único, así «Ñandú» y «ñandú» cuentan como el mismo nombre. En la base tiene un índice único.
+  normalizes :nombre, with: ->(nombre) { nombre.gsub(/\A[[:space:]#{INVISIBLES}]+|[[:space:]#{INVISIBLES}]+\z/, "") }
+
+  # El lower() de SQLite no entiende la Ñ ni las tildes: la clave en minúsculas se arma en Ruby.
   before_validation { self.nombre_clave = nombre.to_s.downcase }
 
-  # Entre 3 y 20 caracteres, sin espacios al principio ni al final (los saca `normalizes`)
-  # y único sin distinguir mayúsculas.
   validates :nombre, presence: true, length: { in: 3..20 }
+  validates :nombre, format: { without: /[#{INVISIBLES}]/, message: "no puede tener caracteres invisibles" }
   validate :nombre_disponible
 
   # Los bloqueados no aparecen en la tabla de posiciones.
   scope :visibles, -> { where(bloqueado: false) }
 
-  # ¿Hay otro jugador con este nombre (sin distinguir mayúsculas)?
   def self.nombre_tomado?(nombre)
     exists?(nombre_clave: nombre.to_s.strip.downcase)
   end
 
-  # Como save, pero si otro pedido guardó el mismo nombre al mismo tiempo (y la base lo rechaza
-  # por el índice único), lo informa como un error de validación en lugar de romper.
+  # Si dos personas eligen el mismo nombre a la vez, la base rechaza una: se informa como error.
   def guardar
     save
   rescue ActiveRecord::RecordNotUnique
@@ -44,7 +42,7 @@ class Jugador < ApplicationRecord
     racha_actual
   end
 
-  # Cuenta el día de hoy en la racha. Se llama cada vez que termina una partida (resuelta o rendida).
+  # Cuenta el día de hoy en la racha. Se llama al resolver un críptico (rendirse no cuenta).
   def registrar_dia_jugado(hoy = Date.current)
     return if ultimo_dia_jugado == hoy
 
