@@ -1,7 +1,4 @@
-# Sincronización del catálogo desde el backend. Solo para administradores (el editor de puntajes
-# no puede sincronizar): no declara permitir_editor_de_puntajes.
-#
-# La lógica está en SincronizadorDeCripticos; el controlador solo lo llama y muestra el resultado.
+# Solo administradores: el editor de puntajes no puede sincronizar.
 module Admin
   class SincronizacionesController < BaseController
     def index
@@ -9,7 +6,6 @@ module Admin
       @sincronizaciones = Sincronizacion.includes(:user).recientes.limit(20)
     end
 
-    # Botón «Sincronizar ahora».
     def create
       sincronizacion = SincronizadorDeCripticos.call(usuario: Current.user)
 
@@ -20,7 +16,6 @@ module Admin
       end
     end
 
-    # Informe de una sincronización.
     def show
       @sincronizacion = Sincronizacion.find(params.expect(:id))
     end

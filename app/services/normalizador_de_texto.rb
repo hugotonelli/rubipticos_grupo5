@@ -1,10 +1,6 @@
-# Normaliza un texto para comparar respuestas y contar letras, según el enunciado:
-# sin tildes, sin mayúsculas, sin espacios ni signos. La Ñ se distingue de la N.
-#
-#   NormalizadorDeTexto.call(" Jamón ")  # => "JAMON"
-#   NormalizadorDeTexto.call("Ñandú")    # => "ÑANDU"
+# Sin tildes, sin mayúsculas, sin espacios ni signos. La Ñ se distingue de la N.
 class NormalizadorDeTexto
-  # Marcador temporal para que la Ñ no pierda su tilde al quitar las demás.
+  # Reemplazo temporal para que la Ñ no pierda la tilde al sacar las demás.
   MARCA_ENIE = "\u0001"
 
   def self.call(texto)

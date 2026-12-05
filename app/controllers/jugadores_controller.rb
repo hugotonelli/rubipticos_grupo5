@@ -17,7 +17,7 @@ class JugadoresController < ApplicationController
     if @jugador.guardar
       recordar_jugador(@jugador)
       redirect_to session.delete(:volver_despues_de_elegir_nombre) || new_partida_path,
-                  notice: "¡Hola, #{@jugador.nombre}!"
+                  notice: "¡Hola, #{@jugador.nombre}!", status: :see_other
     else
       @sugerencia = sugerencia_si_esta_tomado(@jugador)
       render :new, status: :unprocessable_content

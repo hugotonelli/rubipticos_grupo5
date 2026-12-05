@@ -3,8 +3,8 @@ class PosicionesController < ApplicationController
   allow_unauthenticated_access
 
   def index
-    @pestana = TablaDePosiciones::PESTANAS.include?(params[:pestana]) ? params[:pestana] : "historico"
-    @dificultad = params[:dificultad]
+    @pestana = TablaDePosiciones::PESTANAS.include?(params[:pestana].to_s) ? params[:pestana].to_s : "historico"
+    @dificultad = params[:dificultad].to_s.presence
     filas = TablaDePosiciones.call(pestana: @pestana, dificultad: @dificultad)
 
     @primeros = filas.first(TablaDePosiciones::PRIMEROS)

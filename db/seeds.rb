@@ -1,8 +1,5 @@
-# Datos iniciales. Este script tiene que poder correrse varias veces sin duplicar nada
-# (por eso find_or_create_by!), y lo usa `bin/rails db:setup`.
-#
-# Los nombres de tipo y dificultad son los mismos que usa la API de la cátedra
-# (sin tildes: "facil", "inversion", ...), porque el sincronizador los busca por ese valor.
+# Se puede correr varias veces sin duplicar (find_or_create_by!).
+# Los nombres de tipo y dificultad son los de la API, porque la sincronización los busca así.
 
 [
   { nombre: "facil", multiplicador: 1, tiempo: 60 },
@@ -35,7 +32,6 @@ end
   end
 end
 
-# Configuración general (URL de la API de la cátedra y texto de bienvenida).
 Configuracion.actual
 
 # Admin de prueba (las credenciales están en el README).
@@ -44,8 +40,6 @@ admin = User.find_or_create_by!(email_address: "admin@rubipticos.com") do |user|
   user.rol = :administrador
 end
 
-# Catálogo de crípticos: se carga con el mismo sincronizador que usa el backend (lo pide el enunciado).
-# Necesita conexión a internet; si falla, la sincronización queda registrada como fallida y se puede
-# reintentar con `bin/rails db:seed` o desde el backend.
+# El catálogo se carga con el mismo sincronizador del backend (necesita internet).
 sincronizacion = SincronizadorDeCripticos.call(usuario: admin)
 puts "Sincronización del catálogo: #{sincronizacion.resumen}"

@@ -5,15 +5,18 @@ Rails.application.routes.draw do
   # El jugador actual (el de la cookie): elegir nombre, cambiarlo y empezar como otro.
   resource :jugador, only: %i[new create edit update destroy]
   # Jugar: elegir dificultad (new), «Jugar» (create) y la partida (show).
-  resources :partidas, only: %i[new create show]
+  # Responder, pedir pista y rendirse son acciones sobre una partida (POST /partidas/:id/intentar).
+  resources :partidas, only: %i[new create show] do
+    member do
+      post :intentar
+      post :pedir_pista
+      post :rendirse
+    end
+  end
   # Mi racha (la del jugador actual).
   resource :racha, only: :show
   # Tabla de posiciones.
   resources :posiciones, only: :index
-
-  post "intento", to: "partidas#intentar", as: :enviar_intento
-  post "mostrar_pista", to: "partidas#mostrar_pista", as: :mostrar_pista
-  post "rendirse", to: "partidas#rendirse", as: :rendirse
 
   # Login del backend (generado con bin/rails generate authentication).
   resource :session

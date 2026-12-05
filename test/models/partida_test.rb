@@ -49,7 +49,7 @@ class PartidaTest < ActiveSupport::TestCase
     assert_equal 60, estadisticas[:tiempo_promedio]     # la resuelta del fixture tardó 1 minuto
   end
 
-  test "rendirse termina la partida con 0 puntos y cuenta el día para la racha" do
+  test "rendirse termina la partida con 0 puntos y no cuenta para la racha" do
     jugador = Jugador.create!(nombre: "Rendido")
     partida = Partida.create!(jugador: jugador, criptico: cripticos(:camisa), iniciada_at: 1.minute.ago)
 
@@ -58,10 +58,47 @@ class PartidaTest < ActiveSupport::TestCase
     assert partida.reload.rendida?
     assert_equal 0, partida.puntos
     assert_not_nil partida.finalizada_at
-    assert_equal 1, jugador.reload.racha_actual
+    assert_equal 0, jugador.reload.racha_actual
   end
 
   test "un críptico sin partidas no tiene estadísticas" do
     assert_equal Partida::SIN_ESTADISTICAS, cripticos(:camisa).estadisticas
+  end
+
+  test "las pistas vacías se saltean y no se cobran" do
+    doble = Criptico.create!(id_fuente: "prueba-dd", enunciado: "Felino o herramienta para cambiar la rueda",
+                             enumeracion: "(4)", respuesta: "GATO", definiciones: [ "Felino", "herramienta para cambiar la rueda" ],
+                             indicadores: [], materiales: [], ayuda: "Pensá en el auto.", origen: "ecorrons.github.io",
+                             tipo: tipos(:doble_definicion), dificultad: dificultades(:avanzado))
+    partida = Partida.create!(jugador: jugadores(:pedrito), criptico: doble, iniciada_at: Time.current)
+
+    assert_equal %i[tipo definiciones ayuda], partida.pistas_disponibles
+    2.times { partida.pedir_pista! }
+    assert_equal :ayuda, partida.siguiente_pista
+
+    partida.pedir_pista!
+    assert_equal 3, partida.pistas_usadas
+    assert partida.pista_mostrada?(:ayuda)
+    assert_not partida.pedir_pista!, "no quedan más pistas"
+  end
+
+  test "dos pedidos de pista a la vez no cobran una pista de más" do
+    partida = Partida.create!(jugador: jugadores(:pedrito), criptico: cripticos(:camisa), iniciada_at: Time.current, pistas_usadas: 3)
+    pestana_a = Partida.find(partida.id)
+    pestana_b = Partida.find(partida.id)
+
+    assert pestana_a.pedir_pista!
+    assert_not pestana_b.pedir_pista!, "la segunda pestaña ve que ya no quedan"
+    assert_equal 4, partida.reload.pistas_usadas
+  end
+
+  test "si se rindió en otra pestaña, un acierto tardío no la resuelve" do
+    partida = Partida.create!(jugador: jugadores(:pedrito), criptico: cripticos(:camisa), iniciada_at: Time.current)
+    pestana_b = Partida.find(partida.id)
+
+    partida.rendirse!
+
+    assert_not RealizarIntento.call("CAMISA", pestana_b, Time.current, jugadores(:pedrito))
+    assert partida.reload.rendida?
   end
 end

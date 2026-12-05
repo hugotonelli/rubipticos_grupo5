@@ -96,4 +96,9 @@ class JugadorTest < ActiveSupport::TestCase
     assert_not jugador.guardar
     assert jugador.errors.of_kind?(:nombre, :taken)
   end
+
+  test "saca los espacios invisibles al principio y al final y no los acepta en el medio" do
+    assert_equal "Pedro", Jugador.new(nombre: "\u00A0Pedro\u200B").nombre
+    assert_not Jugador.new(nombre: "Pe\u200Bdrito").valid?
+  end
 end

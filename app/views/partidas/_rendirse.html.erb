@@ -1,4 +1,2 @@
-<h2>¿Demasiado difícil?</h2>
-<%= button_to :rendirse, class: "btn btn-outline-danger" do %>
-    Rendirse
-<% end %>
+<%= button_to "Rendirse", rendirse_partida_path(@partida), class: "btn btn-link link-secondary",
+              data: { turbo_confirm: "¿Seguro? Vas a ver la respuesta y no sumás puntos." } %>
