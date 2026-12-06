@@ -1,0 +1,39 @@
+<% content_for :title, "Jugadores" %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+  <h1 class="h3 mb-0">Jugadores</h1>
+  <span class="text-body-secondary small"><%= pluralize(@jugadores.size, "jugador", plural: "jugadores") %></span>
+</div>
+
+<%= form_with url: admin_jugadores_path, method: :get, class: "row g-2 mb-4",
+              data: { controller: "autoenvio", turbo_action: "replace" } do |form| %>
+  <% filtros = {
+    visibilidad: [ "Todos los jugadores", [ [ "Activos", "activos" ], [ "Bloqueados", "bloqueados" ] ] ]
+    } %>
+  <% filtros.each do |campo, (todos, opciones)| %>
+    <div class="col-6 col-md-3">
+      <%= form.label campo, "Visibilidad", class: "visually-hidden" %>
+      <%= form.select campo, options_for_select(opciones, @filtros[campo]), { include_blank: todos },
+                      class: "form-select form-select-sm", data: { action: "autoenvio#enviar" } %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if @jugadores.empty? %>
+  <p class="text-body-secondary">No hay jugadores con esos filtros.</p>
+<% else %>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="small text-body-secondary">
+        <tr>
+          <th class="fw-normal">Jugador</th>
+          <th class="fw-normal text-end">Puntos</th>
+          <th class="fw-normal text-end">Racha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= render partial: "fila", collection: @jugadores, as: :fila %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

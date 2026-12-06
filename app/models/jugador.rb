@@ -17,6 +17,16 @@ class Jugador < ApplicationRecord
 
   # Los bloqueados no aparecen en la tabla de posiciones.
   scope :visibles, -> { where(bloqueado: false) }
+  scope :bloqueados, -> { where(bloqueado: true) }
+
+  scope :ordenados, -> { order(:nombre) }
+
+  def self.filtrar(visibilidad: nil)
+    jugadores = all
+    jugadores = jugadores.visibles if visibilidad == "activos"
+    jugadores = jugadores.bloqueados if visibilidad == "bloqueados"
+    jugadores
+  end
 
   def self.nombre_tomado?(nombre)
     exists?(nombre_clave: nombre.to_s.strip.downcase)
