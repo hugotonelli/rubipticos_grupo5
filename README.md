@@ -20,11 +20,13 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
   puntaje y racha; al terminar se ven la respuesta y la explicación.
 - Mi racha (racha, mejor racha, puntos e historial) y tabla de posiciones (esta semana,
   histórico y mejores rachas, filtro por dificultad, insignias y jugador actual resaltado).
+- Juego: cronómetro.
+- Backend: jugadores (listar)
 
 **Falta**
 
-- Juego: cronómetro.
-- Backend: usuarios, jugadores (listar, bloquear, reiniciar la tabla).
+- Backend: usuarios, jugadores (bloquear, reiniciar la tabla).
+- Backend: un admin puede crear otros admins.
 - La página «Cómo se juega» completa.
 
 ## Requisitos
