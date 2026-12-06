@@ -1,11 +1,108 @@
 <% content_for :title, "Cómo se juega" %>
 
-<h1 class="h3 mb-3">Cómo se juega</h1>
+<%# Los ejemplos de esta página no son crípticos del catálogo, para no regalar respuestas. %>
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <h1 class="h3 mb-3">Cómo se juega</h1>
 
-<%# TODO: completar las instrucciones (qué es un críptico, partes, tipos, pistas, puntaje y rachas).
-    Ojo: los ejemplos no pueden ser crípticos activos del catálogo. %>
-<p>
-  Un críptico es una frase que lleva dos veces a la misma palabra: una vez por su significado
-  y otra por un juego de palabras.
-</p>
-<p class="text-body-secondary">Próximamente, las instrucciones completas.</p>
+    <h2 class="h5 mt-4">¿Qué es un críptico?</h2>
+    <p>
+      Es una frase que lleva dos veces a la misma palabra: una vez por su significado y otra por un
+      juego de palabras. La frase se lee como algo normal, aunque hay que leerla como si fueran
+      instrucciones. Cuando las dos lecturas llevan a la misma palabra, la respuesta es segura.
+    </p>
+
+    <h2 class="h5 mt-4">Las partes</h2>
+    <ul>
+      <li><strong>Definición:</strong> un sinónimo o descripción de la respuesta. Está siempre al principio o al final.</li>
+      <li><strong>Indicador:</strong> la palabra que dice qué operación hacer («esconde», «al revés», «loco»…).</li>
+      <li><strong>Material:</strong> las letras o palabras con las que se opera.</li>
+      <li><strong>Enumeración:</strong> la cantidad de letras de la respuesta, entre paréntesis. Las tildes no cuentan.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">Paso a paso</h2>
+    <p>Ejemplo: <em>«Nada, al revés, es el primer hombre (4)»</em>.</p>
+    <ol>
+      <li>Buscá la definición en una punta: al final dice «el primer hombre», de 4 letras.</li>
+      <li>Buscá el indicador: «al revés» pide leer algo de atrás para adelante.</li>
+      <li>Identificá el material: «Nada».</li>
+      <li>Hacé la operación: NADA al revés es <strong>ADÁN</strong>.</li>
+      <li>Comprobá: Adán es el primer hombre y tiene 4 letras (la tilde no cuenta). Las dos lecturas coinciden.</li>
+    </ol>
+    <p class="mb-1">Otros dos:</p>
+    <ul>
+      <li><em>«Tapa tomada esconde un ave (4)»</em>: «esconde» dice que la respuesta está escrita de corrido: ta<strong>PA TO</strong>mada → PATO.</li>
+      <li><em>«Al principio, ojos rojos oscuros dan metal precioso (3)»</em>: las primeras letras de <strong>O</strong>jos <strong>R</strong>ojos <strong>O</strong>scuros → ORO.</li>
+    </ul>
+    <p class="small text-body-secondary">
+      Las palabras como «da», «es» o «para» solo unen las partes. La puntuación suele engañar y se puede ignorar.
+    </p>
+
+    <h2 class="h5 mt-4">Tipos de juego de palabras</h2>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <tbody>
+          <% @tipos.each do |tipo| %>
+            <tr>
+              <th class="fw-semibold text-nowrap"><%= tipo %></th>
+              <td><%= tipo.descripcion %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h5 mt-4">La partida</h2>
+    <ol>
+      <li>Elegí un nombre (no hace falta cuenta) y una dificultad.</li>
+      <li>Al apretar <strong>Jugar</strong> arranca el cronómetro y aparece el críptico.</li>
+      <li>Tenés hasta <%= Partida::MAXIMO_INTENTOS %> intentos. Da igual si escribís con mayúsculas, tildes o espacios.</li>
+      <li>
+        Podés pedir pistas, siempre en este orden: el tipo, la definición resaltada, el indicador y el
+        material resaltados, y una ayuda. Si una pista no tiene nada para mostrar, se saltea.
+      </li>
+      <li>Si te rendís (o se terminan los intentos) ves la respuesta y la explicación, sin sumar puntos.</li>
+      <li>Cada críptico se juega una sola vez. Si cerrás la pestaña, al volver seguís con la misma partida.</li>
+    </ol>
+
+    <h2 class="h5 mt-4">Puntaje</h2>
+    <p><strong>puntos = base × tiempo × pistas × racha</strong>, redondeado. Un críptico resuelto da como mínimo 10 puntos.</p>
+    <ul>
+      <li><strong>Base:</strong> los puntos del tipo × el multiplicador de la dificultad.</li>
+      <li>
+        <strong>Tiempo:</strong> si lo resolvés dentro del tiempo de referencia, no perdés nada; si tardás
+        más, se reduce, aunque nunca a menos de la cuarta parte.
+      </li>
+      <li><strong>Pistas:</strong> cada pista resta 0,2 (con 4 pistas queda en 0,2).</li>
+      <li><strong>Racha:</strong> cada día de racha suma 0,05, hasta 1,5 a los 10 días.</li>
+    </ul>
+    <div class="table-responsive">
+      <table class="table table-sm w-auto">
+        <thead class="small text-body-secondary">
+          <tr>
+            <th class="fw-normal">Dificultad</th>
+            <th class="fw-normal text-end">Multiplicador</th>
+            <th class="fw-normal text-end">Tiempo de referencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @dificultades.each do |dificultad| %>
+            <tr>
+              <td><%= dificultad %></td>
+              <td class="text-end">×<%= number_with_precision(dificultad.multiplicador, precision: 2, strip_insignificant_zeros: true, separator: ",") %></td>
+              <td class="text-end"><%= duracion(dificultad.tiempo) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h5 mt-4">Rachas</h2>
+    <p>
+      La racha son los días seguidos en los que resolviste al menos un críptico (rendirse no cuenta).
+      El primer día ya es racha 1. Si un día no resolvés ninguno, la racha vuelve a empezar.
+    </p>
+
+    <p class="mt-4"><%= link_to "¡A jugar!", new_partida_path, class: "btn btn-danger" %></p>
+  </div>
+</div>

@@ -1,7 +1,6 @@
 require "net/http"
 
-# Trae el catálogo de la API y lo guarda en la base, siguiendo las reglas de sincronización
-# del enunciado. Devuelve la Sincronizacion registrada.
+# Trae el catálogo de la API, lo guarda y registra la Sincronizacion.
 class SincronizadorDeCripticos
   TIMEOUT_SEGUNDOS = 10
   # Por si la URL redirige (http a https en GitHub Pages).
@@ -34,7 +33,7 @@ class SincronizadorDeCripticos
     fallar(error.message)
   rescue StandardError => error
     # Error no previsto: queda en el log y el admin ve la sincronización como fallida.
-    Rails.error.report(error, handled: true, context: { url: @url })
+    Rails.logger.error("Sincronización fallida (#{error.class}): #{error.message}")
     fallar("Error inesperado al sincronizar (#{error.class}). Se registró en el log.")
   end
 

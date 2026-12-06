@@ -45,4 +45,19 @@ class Admin::JugadoresControllerTest < ActionDispatch::IntegrationTest
     patch admin_jugador_path(jugadores(:pedrito)), params: { jugador: { bloqueado: true } }
     assert_not jugadores(:pedrito).reload.bloqueado?
   end
+
+  test "reinicia la tabla de posiciones" do
+    post reiniciar_tabla_admin_jugadores_path
+
+    assert_redirected_to admin_jugadores_path
+    assert_not_nil Configuracion.actual.tabla_reiniciada_at
+  end
+
+  test "el editor de puntajes no puede reiniciar la tabla" do
+    sign_in_as users(:two)
+
+    post reiniciar_tabla_admin_jugadores_path
+
+    assert_nil Configuracion.actual.tabla_reiniciada_at
+  end
 end

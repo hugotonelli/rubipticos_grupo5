@@ -17,7 +17,7 @@ class Sincronizacion < ApplicationRecord
     exitosa.order(:created_at, :id).last
   end
 
-  # Si cambia la versión o la URL, hay que volver a sincronizar (lo sugirió la cátedra).
+  # Si cambia la versión o la URL, se vuelve a sincronizar.
   def self.ya_sincronizada?(version:, url:)
     ultima = ultima_exitosa
     ultima.present? && ultima.version == version && ultima.url == url

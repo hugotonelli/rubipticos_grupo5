@@ -3,16 +3,13 @@ class Jugador < ApplicationRecord
   has_secure_token :token
   has_many :partidas, dependent: :restrict_with_error
 
-  # Espacios invisibles (no separable, ancho cero) que strip no saca.
-  INVISIBLES = "\u00A0\u200B\u200C\u200D\u2060\uFEFF".freeze
-
-  normalizes :nombre, with: ->(nombre) { nombre.gsub(/\A[[:space:]#{INVISIBLES}]+|[[:space:]#{INVISIBLES}]+\z/, "") }
+  # Saca los espacios del principio y del final ([[:space:]] incluye el espacio no separable).
+  normalizes :nombre, with: ->(nombre) { nombre.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }
 
   # El lower() de SQLite no entiende la Ñ ni las tildes: la clave en minúsculas se arma en Ruby.
   before_validation { self.nombre_clave = nombre.to_s.downcase }
 
   validates :nombre, presence: true, length: { in: 3..20 }
-  validates :nombre, format: { without: /[#{INVISIBLES}]/, message: "no puede tener caracteres invisibles" }
   validate :nombre_disponible
 
   # Los bloqueados no aparecen en la tabla de posiciones.
@@ -72,10 +69,6 @@ class Jugador < ApplicationRecord
 
   def cripticos_resueltos
     partidas.resuelta.count
-  end
-
-  def cambiar_bloqueado(bloqueado)
-    update(bloqueado: bloqueado)
   end
 
   private

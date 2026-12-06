@@ -2,7 +2,8 @@
 class PaginasController < ApplicationController
   allow_unauthenticated_access
 
-  # Instrucciones de juego (el enunciado permite esto en lugar del chatbot).
   def como_se_juega
+    @tipos = Tipo.order(:id)
+    @dificultades = Dificultad.order(:multiplicador)
   end
 end

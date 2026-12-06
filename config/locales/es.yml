@@ -54,11 +54,13 @@ es:
       user:
         email_address: Email
         password: Contraseña
+        password_confirmation: Repetir contraseña
         rol: Rol
         activo: Activo
       configuracion:
         url_fuente: URL de la fuente de crípticos
         texto_bienvenida: Texto de bienvenida
+        tabla_reiniciada_at: Tabla reiniciada
       jugador:
         nombre: Nombre
         bloqueado: Bloqueado

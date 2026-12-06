@@ -72,8 +72,7 @@ class Partida < ApplicationRecord
     intentos < MAXIMO_INTENTOS
   end
 
-  # Las pistas vacías (por ejemplo, indicador y material en una doble definición) se saltean
-  # y no restan puntos, como respondió la cátedra.
+  # Las pistas vacías (como indicador y material en una doble definición) se saltean y no restan puntos.
   def pistas_disponibles
     [
       :tipo,

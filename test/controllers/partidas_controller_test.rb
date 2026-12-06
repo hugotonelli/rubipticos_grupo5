@@ -137,6 +137,7 @@ class PartidasControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "pedir pista vuelve a la partida y muestra el tipo" do
+    tipos(:contenedor).update!(descripcion: "Una pieza va dentro de otra.")
     jugar_como @jugador
     post partidas_path, params: { dificultad: "medio" }
     partida = Partida.last
@@ -146,6 +147,7 @@ class PartidasControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_match "Contenedor", response.body
+    assert_select "[data-controller=tooltip][title]"
     assert_select "button", "Siguiente pista: Definición"
   end
 
@@ -184,5 +186,17 @@ class PartidasControllerTest < ActionDispatch::IntegrationTest
     get partida_path(partida)
 
     assert_select "[data-controller=cronometro][data-cronometro-inicio-value=?]", partida.iniciada_at.to_i.to_s
+  end
+
+  test "una respuesta vacía no gasta un intento" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+    partida = Partida.last
+
+    post intentar_partida_path(partida), params: { respuesta: "   " }
+
+    assert_redirected_to partida_path(partida)
+    assert_equal "Escribí una respuesta.", flash[:alert]
+    assert_equal 0, partida.reload.intentos
   end
 end

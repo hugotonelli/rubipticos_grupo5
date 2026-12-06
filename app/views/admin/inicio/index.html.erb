@@ -7,7 +7,6 @@
   (<%= Current.user.administrador? ? "administrador" : "editor de puntajes" %>).
 </p>
 
-<%# TODO: sumar acá el acceso a jugadores y usuarios. %>
 <div class="list-group">
   <%= link_to admin_puntajes_path, class: "list-group-item list-group-item-action" do %>
     <strong>Puntajes</strong>
@@ -28,7 +27,11 @@
     <% end %>
     <%= link_to admin_jugadores_path, class: "list-group-item list-group-item-action" do %>
       <strong>Jugadores</strong>
-      <div class="small text-body-secondary">Administrar jugadores.</div>
+      <div class="small text-body-secondary">Puntos y racha de cada jugador, bloquear nombres ofensivos y reiniciar la tabla.</div>
+    <% end %>
+    <%= link_to admin_users_path, class: "list-group-item list-group-item-action" do %>
+      <strong>Usuarios</strong>
+      <div class="small text-body-secondary">Usuarios del backend: alta, rol y desactivar.</div>
     <% end %>
   <% end %>
 </div>

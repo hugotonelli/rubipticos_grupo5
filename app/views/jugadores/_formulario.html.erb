@@ -1,4 +1,3 @@
-<%# Lo usan new y edit: form_with hace POST si @jugador es nuevo y PATCH si ya existe. %>
 <%= form_with model: @jugador, url: jugador_path do |form| %>
   <div class="mb-3">
     <%= form.label :nombre, class: "form-label" %>

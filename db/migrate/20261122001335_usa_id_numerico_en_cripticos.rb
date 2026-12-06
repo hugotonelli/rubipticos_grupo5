@@ -1,18 +1,5 @@
-# Pasa los crípticos a la convención de Rails: `id` numérico autoincremental y el
-# identificador de la API en su propia columna `id_fuente` (única).
-#
-# Motivos:
-# - Convention over configuration: el resto de las tablas (partidas, etc.) pueden
-#   referenciar con `t.references :criptico` sin tener que declarar `type: :string`.
-# - El id de la fuente es un dato externo; la clave primaria es nuestra.
-#
-# Además:
-# - Se saca `version`: la versión es del catálogo entero, no de cada críptico.
-#   Se va a guardar en el registro de cada sincronización.
-# - Las listas (definiciones, indicadores, materiales) son siempre listas, nunca nulas.
-#
-# La tabla se recrea porque SQLite no permite cambiar el tipo de la clave primaria.
-# No hay tablas que dependan de cripticos todavía, y los datos se recargan con db:seed.
+# id numérico propio; el id de la API va en id_fuente. Se saca version (es del catálogo, no de cada
+# críptico). Se recrea la tabla porque SQLite no deja cambiar la clave primaria.
 class UsaIdNumericoEnCripticos < ActiveRecord::Migration[8.1]
   def up
     drop_table :cripticos

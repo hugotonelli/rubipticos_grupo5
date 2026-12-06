@@ -2,8 +2,8 @@
   <td class="fw-semibold"><%= fila.posicion %></td>
   <td><%= fila.jugador.nombre %> <%= insignia_de_racha(fila) %></td>
   <td class="text-end fw-semibold"><%= fila.puntos %></td>
-  <td class="text-end d-none d-sm-table-cell"><%= fila.resueltos %></td>
-  <td class="text-end d-none d-md-table-cell"><%= duracion(fila.tiempo_promedio) %></td>
-  <td class="text-end d-none d-lg-table-cell"><%= porcentaje(fila.porcentaje_sin_pistas) %></td>
+  <td class="text-end"><%= fila.resueltos %></td>
+  <td class="text-end"><%= duracion(fila.tiempo_promedio) %></td>
+  <td class="text-end"><%= porcentaje(fila.porcentaje_sin_pistas) %></td>
   <td class="text-end"><%= fila.racha %></td>
 </tr>

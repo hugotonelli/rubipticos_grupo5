@@ -1,7 +1,7 @@
 namespace :cripticos do
   desc "Sincroniza el catálogo de crípticos desde la fuente configurada (como el botón del backend)"
   task sincronizar: :environment do
-    # El enunciado pide registrar qué admin hizo cada sincronización: se usa el primer administrador activo.
+    # Se registra a nombre del primer admin activo.
     admin = User.administrador.activos.order(:id).first
     abort "No hay ningún administrador activo. Corré bin/rails db:seed para crear el de prueba." if admin.nil?
 

@@ -11,7 +11,6 @@ module ApplicationHelper
     valor.nil? ? "—" : "#{valor} %"
   end
 
-  # 1 => "1 día"; 4 => "4 días".
   def dias(cantidad)
     cantidad == 1 ? "1 día" : "#{cantidad} días"
   end

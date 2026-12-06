@@ -1,12 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Connects to data-controller="cronometro"
 export default class extends Controller {
   static values = { inicio: Number }
   connect() {
     // La hora de inicio llega en segundos desde 1970 (Safari no entiende el texto con zona horaria)
     this.horaInicio = new Date(this.inicioValue * 1000)
-    // Actualiza la primera vez y define actualización cada un segundo
+    // Actualiza ahora y después cada segundo
     this.actualizar()
     this.intervalo = setInterval(() => {
       this.actualizar()
@@ -18,7 +17,6 @@ export default class extends Controller {
   }
 
   actualizar() {
-    // Diferencia en milisegundos
     let segundosTranscurridos = (Date.now() - this.horaInicio) / 1000
 
     const horas = Math.floor(segundosTranscurridos / 3600)
@@ -36,7 +34,6 @@ export default class extends Controller {
   }
 
   pad(numero) {
-    // Agrega padding de ceros en caso de que el número no tenga dos dígitos
     return String(numero).padStart(2, "0")
   }
 }

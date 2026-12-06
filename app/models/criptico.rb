@@ -122,12 +122,15 @@ class Criptico < ApplicationRecord
   def iniciales_o_finales_forman_la_respuesta
     palabras = palabras_del_material
     sin_union = palabras - PALABRAS_DE_UNION
-    tomar_letra = tipo_es?("iniciales") ? ->(palabra) { palabra[0] } : ->(palabra) { palabra[-1] }
 
-    candidatas = [ palabras, sin_union ].map { |lista| lista.map(&tomar_letra).join }
-    unless candidatas.include?(respuesta_normalizada)
+    unless [ letras_de(palabras), letras_de(sin_union) ].include?(respuesta_normalizada)
       errors.add(:respuesta, "no se forma con las #{tipo_es?("iniciales") ? "primeras" : "últimas"} letras del material")
     end
+  end
+
+  # Primera o última letra de cada palabra, según el tipo.
+  def letras_de(palabras)
+    palabras.map { |palabra| tipo_es?("iniciales") ? palabra[0] : palabra[-1] }.join
   end
 
   def palabras_del_material

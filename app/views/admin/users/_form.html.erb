@@ -1,0 +1,38 @@
+<%= render "admin/errores", objeto: user %>
+
+<%= form_with model: [ :admin, user ] do |form| %>
+  <div class="mb-3">
+    <%= form.label :email_address, class: "form-label" %>
+    <%= form.email_field :email_address, required: true, class: "form-control" %>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <%= form.label :password, user.new_record? ? "Contraseña" : "Contraseña nueva", class: "form-label" %>
+      <%= form.password_field :password, required: user.new_record?, autocomplete: "new-password", class: "form-control" %>
+      <% unless user.new_record? %><div class="form-text">Dejala vacía para no cambiarla.</div><% end %>
+    </div>
+    <div class="col-sm-6">
+      <%= form.label :password_confirmation, "Repetir contraseña", class: "form-label" %>
+      <%= form.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+    </div>
+  </div>
+
+  <% if user == Current.user %>
+    <p class="small text-body-secondary">No podés cambiar tu propio rol ni desactivarte.</p>
+  <% else %>
+    <div class="mb-3">
+      <%= form.label :rol, class: "form-label" %>
+      <%= form.select :rol, opciones_de_rol, {}, class: "form-select" %>
+    </div>
+    <% unless user.new_record? %>
+      <div class="form-check mb-3">
+        <%= form.check_box :activo, class: "form-check-input" %>
+        <%= form.label :activo, "Activo (puede ingresar al backend)", class: "form-check-label" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= form.submit "Guardar", class: "btn btn-danger" %>
+  <%= link_to "Cancelar", admin_users_path, class: "btn btn-link link-secondary" %>
+<% end %>

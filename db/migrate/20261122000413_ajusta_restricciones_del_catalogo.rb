@@ -1,5 +1,4 @@
-# Ajusta las tablas del catálogo para que la base valide lo mismo que los modelos
-# (el enunciado pide validar a nivel modelo y a nivel base).
+# Restricciones en la base para que valide lo mismo que los modelos.
 class AjustaRestriccionesDelCatalogo < ActiveRecord::Migration[8.1]
   def up
     # Los crípticos que ya no vienen en la fuente se desactivan, no se borran.

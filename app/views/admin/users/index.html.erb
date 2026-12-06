@@ -1,0 +1,35 @@
+<% content_for :title, "Usuarios" %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+  <h1 class="h3 mb-0">Usuarios del backend</h1>
+  <%= link_to "Nuevo usuario", new_admin_user_path, class: "btn btn-danger btn-sm" %>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="small text-body-secondary">
+      <tr>
+        <th class="fw-normal">Email</th>
+        <th class="fw-normal">Rol</th>
+        <th class="fw-normal">Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="<%= "text-body-secondary" unless user.activo? %>">
+          <td><%= user.email_address %> <%= "(vos)" if user == Current.user %></td>
+          <td><%= nombre_de_rol(user.rol) %></td>
+          <td>
+            <% if user.activo? %>
+              <span class="badge text-bg-success">Activo</span>
+            <% else %>
+              <span class="badge text-bg-secondary">Desactivado</span>
+            <% end %>
+          </td>
+          <td class="text-end"><%= link_to "Editar", edit_admin_user_path(user), class: "btn btn-sm btn-outline-secondary" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -98,7 +98,7 @@ class PartidaTest < ActiveSupport::TestCase
 
     partida.rendirse!
 
-    assert_not RealizarIntento.call("CAMISA", pestana_b, Time.current, jugadores(:pedrito))
+    assert_not RealizarIntento.call(partida: pestana_b, respuesta: "CAMISA", hora: Time.current)
     assert partida.reload.rendida?
   end
 end

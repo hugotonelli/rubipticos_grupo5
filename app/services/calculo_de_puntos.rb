@@ -4,7 +4,7 @@ class CalculoDePuntos
   FACTOR_TIEMPO_MINIMO = 0.25
   FACTOR_RACHA_MAXIMO = 1.5
 
-  # Cada pista resta 0,2. Con el hash queda a la vista la tabla del enunciado.
+  # Cada pista resta 0,2.
   FACTORES_PISTAS = {
     0 => 1.0,
     1 => 0.8,
@@ -13,23 +13,22 @@ class CalculoDePuntos
     4 => 0.2
   }.freeze
 
-  def self.call(puntos_tipo, multiplicador_dificultad, tiempo_inicio, tiempo_fin, tiempo_referencia, pistas_usadas, dias_racha)
-    new(puntos_tipo, multiplicador_dificultad, tiempo_inicio, tiempo_fin, tiempo_referencia, pistas_usadas, dias_racha).call
+  def self.call(puntos_tipo:, multiplicador:, segundos:, tiempo_referencia:, pistas:, racha:)
+    new(puntos_tipo:, multiplicador:, segundos:, tiempo_referencia:, pistas:, racha:).call
   end
 
-  def initialize(puntos_tipo, multiplicador_dificultad, tiempo_inicio, tiempo_fin, tiempo_referencia, pistas_usadas, dias_racha)
+  def initialize(puntos_tipo:, multiplicador:, segundos:, tiempo_referencia:, pistas:, racha:)
     @puntos_tipo = puntos_tipo
-    @multiplicador_dificultad = multiplicador_dificultad
-    @tiempo_inicio = tiempo_inicio
-    @tiempo_fin = tiempo_fin
+    @multiplicador = multiplicador
+    @segundos = segundos.to_f
     @tiempo_referencia = tiempo_referencia
-    @pistas_usadas = pistas_usadas
-    @dias_racha = dias_racha
+    @pistas = pistas
+    @racha = racha
   end
 
   def call
-    base = @puntos_tipo * @multiplicador_dificultad
-    puntos = base * factor_tiempo * FACTORES_PISTAS.fetch(@pistas_usadas) * factor_racha
+    base = @puntos_tipo * @multiplicador
+    puntos = base * factor_tiempo * FACTORES_PISTAS.fetch(@pistas) * factor_racha
 
     [ puntos.round, PUNTOS_MINIMOS ].max
   end
@@ -38,14 +37,13 @@ class CalculoDePuntos
 
   # Dentro del tiempo de referencia vale 1; si tarda más, referencia ÷ tiempo, nunca menos de 0,25.
   def factor_tiempo
-    segundos = (@tiempo_fin - @tiempo_inicio).to_f
-    return 1.0 if segundos <= @tiempo_referencia
+    return 1.0 if @segundos <= @tiempo_referencia
 
-    [ @tiempo_referencia / segundos, FACTOR_TIEMPO_MINIMO ].max
+    [ @tiempo_referencia / @segundos, FACTOR_TIEMPO_MINIMO ].max
   end
 
   # Cada día de racha suma 0,05, hasta 1,5.
   def factor_racha
-    [ 1 + (@dias_racha * 0.05), FACTOR_RACHA_MAXIMO ].min
+    [ 1 + (@racha * 0.05), FACTOR_RACHA_MAXIMO ].min
   end
 end

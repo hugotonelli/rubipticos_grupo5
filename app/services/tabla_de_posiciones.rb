@@ -1,5 +1,5 @@
 # Arma la tabla de posiciones: una FilaDePosicion por jugador, ordenadas y numeradas.
-# Los jugadores bloqueados no aparecen.
+# Los jugadores bloqueados no aparecen, y si se reinició la tabla solo cuentan las partidas posteriores.
 class TablaDePosiciones
   PESTANAS = %w[semana historico rachas].freeze
   PRIMEROS = 20
@@ -11,6 +11,7 @@ class TablaDePosiciones
   def initialize(pestana:, dificultad:)
     @pestana = PESTANAS.include?(pestana) ? pestana : "historico"
     @dificultad = Dificultad.find_by(nombre: dificultad) unless @pestana == "rachas"
+    @reiniciada_at = Configuracion.actual.tabla_reiniciada_at
   end
 
   def call
@@ -26,6 +27,7 @@ class TablaDePosiciones
 
   def partidas_que_cuentan(jugador)
     partidas = jugador.partidas.select { |partida| partida.resuelta? || partida.rendida? }
+    partidas = partidas.select { |partida| partida.finalizada_at >= @reiniciada_at } if @reiniciada_at
     partidas = partidas.select { |partida| partida.finalizada_at >= inicio_de_semana } if @pestana == "semana"
     partidas = partidas.select { |partida| partida.criptico.dificultad_id == @dificultad.id } if @dificultad
     partidas

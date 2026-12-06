@@ -1,6 +1,11 @@
 <% content_for :title, "Tabla de posiciones" %>
 
-<h1 class="h3 mb-3">Tabla de posiciones</h1>
+<h1 class="h3 mb-1">Tabla de posiciones</h1>
+<% if @reiniciada_at %>
+  <p class="small text-body-secondary mb-3">Cuenta desde el <%= l(@reiniciada_at.to_date, format: :long) %>.</p>
+<% else %>
+  <div class="mb-3"></div>
+<% end %>
 
 <ul class="nav nav-tabs mb-3">
   <% PosicionesHelper::PESTANAS.each do |pestana, titulo| %>
@@ -32,9 +37,9 @@
           <th class="fw-normal">#</th>
           <th class="fw-normal">Jugador</th>
           <th class="fw-normal text-end">Puntos</th>
-          <th class="fw-normal text-end d-none d-sm-table-cell">Resueltos</th>
-          <th class="fw-normal text-end d-none d-md-table-cell">Tiempo prom.</th>
-          <th class="fw-normal text-end d-none d-lg-table-cell">Sin pistas</th>
+          <th class="fw-normal text-end">Resueltos</th>
+          <th class="fw-normal text-end">Tiempo prom.</th>
+          <th class="fw-normal text-end">Sin pistas</th>
           <th class="fw-normal text-end">Racha</th>
         </tr>
       </thead>

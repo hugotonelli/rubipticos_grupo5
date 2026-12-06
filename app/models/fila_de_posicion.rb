@@ -1,5 +1,4 @@
-# Una fila de la tabla de posiciones: un jugador y sus números, calculados con las partidas que
-# cuentan (las de la pestaña y la dificultad elegidas). No es de Active Record: no tiene tabla.
+# Una fila de la tabla de posiciones. No tiene tabla: se arma con las partidas que cuentan.
 class FilaDePosicion
   attr_reader :jugador, :terminadas, :puntos, :resueltos, :tiempo_promedio, :porcentaje_sin_pistas
   attr_accessor :posicion
@@ -7,11 +6,11 @@ class FilaDePosicion
   def initialize(jugador, partidas)
     @jugador = jugador
     @terminadas = partidas.size
-    resueltas = partidas.select { |partida| partida.resuelta? }
+    resueltas = partidas.select(&:resuelta?)
 
-    @puntos = resueltas.sum { |partida| partida.puntos }
+    @puntos = resueltas.sum(&:puntos)
     @resueltos = resueltas.size
-    @tiempo_promedio = resueltas.empty? ? nil : resueltas.sum { |partida| partida.segundos } / resueltas.size
+    @tiempo_promedio = resueltas.empty? ? nil : resueltas.sum(&:segundos) / resueltas.size
 
     # Resueltas sin pedir pistas, sobre todas las terminadas (resueltas y rendidas).
     sin_pistas = resueltas.count { |partida| partida.pistas_usadas.zero? }
