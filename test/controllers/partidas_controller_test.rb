@@ -175,4 +175,14 @@ class PartidasControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to partida_path(partida)
     assert_equal "Esta partida ya terminó.", flash[:alert]
   end
+
+  test "el cronómetro recibe la hora de inicio como número" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+    partida = Partida.last
+
+    get partida_path(partida)
+
+    assert_select "[data-controller=cronometro][data-cronometro-inicio-value=?]", partida.iniciada_at.to_i.to_s
+  end
 end

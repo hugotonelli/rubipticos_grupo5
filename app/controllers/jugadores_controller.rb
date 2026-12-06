@@ -2,8 +2,7 @@
 # y empezar como otro jugador (destroy).
 class JugadoresController < ApplicationController
   allow_unauthenticated_access
-  # Si ya tiene un jugador, no se crea otro en silencio: «empezar como otro jugador» necesita un
-  # aviso antes, porque el anterior no se puede recuperar. Si está bloqueado, sí puede crear uno nuevo.
+  # Si ya tiene jugador, para crear otro tiene que pasar por «empezar como otro» (con aviso).
   before_action :redirigir_si_ya_tiene_jugador, only: %i[new create]
   before_action :requerir_jugador, only: %i[edit update destroy]
 

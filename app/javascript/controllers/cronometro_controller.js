@@ -2,10 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="cronometro"
 export default class extends Controller {
-  static values = { inicio: String }
+  static values = { inicio: Number }
   connect() {
-    // La hora viene en string con el -3 de Buenos Aires y se convierte a hora local
-    this.horaInicio = new Date(this.inicioValue)
+    // La hora de inicio llega en segundos desde 1970 (Safari no entiende el texto con zona horaria)
+    this.horaInicio = new Date(this.inicioValue * 1000)
     // Actualiza la primera vez y define actualización cada un segundo
     this.actualizar()
     this.intervalo = setInterval(() => {
