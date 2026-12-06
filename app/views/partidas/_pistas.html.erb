@@ -1,6 +1,11 @@
 <div class="my-4">
   <% if @partida.pista_mostrada?(:tipo) %>
-    <p class="mb-1"><strong>Tipo:</strong> <%= @criptico.tipo %></p>
+    <p class="mb-1"><strong>Tipo:</strong>
+      <%= @criptico.tipo %>
+      <% if @criptico.tipo.descripcion %>
+        <i class="bi bi-question-circle-fill text-body-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="<%= @criptico.tipo.descripcion %>"></i>
+      <% end %>
+    </p>
   <% end %>
   <% if @partida.pista_mostrada?(:ayuda) %>
     <p class="mb-1"><strong>Ayuda:</strong> <%= @criptico.ayuda %></p>
