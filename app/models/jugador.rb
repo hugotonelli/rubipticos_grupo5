@@ -74,6 +74,10 @@ class Jugador < ApplicationRecord
     partidas.resuelta.count
   end
 
+  def cambiar_bloqueado(bloqueado)
+    update(bloqueado: bloqueado)
+  end
+
   private
 
   def nombre_disponible

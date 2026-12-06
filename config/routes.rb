@@ -37,7 +37,7 @@ Rails.application.routes.draw do
     resources :tipos, only: %i[edit update]
     resources :dificultades, only: %i[edit update]
     # Jugadores
-    resources :jugadores, only: %i[index]
+    resources :jugadores, only: %i[index update]
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
