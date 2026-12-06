@@ -13,6 +13,10 @@ export default class extends Controller {
     }, 1000);
   }
 
+  disconnect() {
+    clearInterval(this.intervalo)
+  }
+
   actualizar() {
     // Diferencia en milisegundos
     let segundosTranscurridos = (Date.now() - this.horaInicio) / 1000
