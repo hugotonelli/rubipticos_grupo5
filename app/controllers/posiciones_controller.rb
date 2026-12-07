@@ -10,5 +10,6 @@ class PosicionesController < ApplicationController
     @primeros = filas.first(TablaDePosiciones::PRIMEROS)
     # El jugador actual va al pie si no está entre los primeros.
     @mi_fila = filas.find { |fila| fila.jugador == jugador_actual } if jugador_actual
+    @reiniciada_at = Configuracion.actual.tabla_reiniciada_at
   end
 end

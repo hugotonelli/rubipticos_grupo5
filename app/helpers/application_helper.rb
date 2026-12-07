@@ -1,5 +1,5 @@
 module ApplicationHelper
-  # 75 => "1 min 15 s"; nil => "—".
+  # Segundos en minutos y segundos, o un guion si no hay dato.
   def duracion(segundos)
     return "—" if segundos.nil?
 
@@ -11,7 +11,6 @@ module ApplicationHelper
     valor.nil? ? "—" : "#{valor} %"
   end
 
-  # 1 => "1 día"; 4 => "4 días".
   def dias(cantidad)
     cantidad == 1 ? "1 día" : "#{cantidad} días"
   end

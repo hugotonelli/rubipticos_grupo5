@@ -5,6 +5,15 @@
   <span class="text-body-secondary small"><%= pluralize(@jugadores.size, "jugador", plural: "jugadores") %></span>
 </div>
 
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+  <% if @reiniciada_at %>
+    <span class="text-body-secondary">La tabla de posiciones se reinició el <%= l(@reiniciada_at, format: :long) %>.</span>
+  <% end %>
+  <%= button_to "Reiniciar tabla de posiciones", reiniciar_tabla_admin_jugadores_path,
+                class: "btn btn-sm btn-outline-danger",
+                data: { turbo_confirm: "¿Reiniciar la tabla? Solo van a contar las partidas que se terminen desde ahora (no se borra nada)." } %>
+</div>
+
 <%= form_with url: admin_jugadores_path, method: :get, class: "row g-2 mb-4",
               data: { controller: "autoenvio", turbo_action: "replace" } do |form| %>
   <% filtros = {

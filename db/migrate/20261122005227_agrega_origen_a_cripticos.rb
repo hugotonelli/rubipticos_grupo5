@@ -1,9 +1,5 @@
-# - origen: de qué fuente vino el críptico ("catedra" o "propio"), para filtrar en el backend.
-#   Se fija al sincronizar a partir del id (los crípticos propios usan un prefijo distinto de "cr-",
-#   como pide el README de la API).
-# - desactivado_por_sincronizacion: distingue un críptico que desactivó el sincronizador (porque ya no
-#   venía en la fuente) de uno que desactivó un administrador. Si vuelve a aparecer en la fuente,
-#   el sincronizador solo reactiva los primeros.
+# origen: "catedra" o "propio" (después pasó a ser el host de la fuente, ver 20261128141907).
+# desactivado_por_sincronizacion: para reactivar solo los que desactivó la sincronización.
 class AgregaOrigenACripticos < ActiveRecord::Migration[8.1]
   def change
     add_column :cripticos, :origen, :string, null: false, default: "catedra"

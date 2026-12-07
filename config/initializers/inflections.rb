@@ -5,12 +5,8 @@
 # general rompería users y sessions.
 ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular "configuracion", "configuraciones"
-  inflect.irregular "definicion", "definiciones"
   inflect.irregular "dificultad", "dificultades"
-  inflect.irregular "indicador", "indicadores"
   inflect.irregular "jugador", "jugadores"
-  inflect.irregular "material", "materiales"
-  inflect.irregular "pista", "pistas"
   inflect.irregular "posicion", "posiciones"
   inflect.irregular "sincronizacion", "sincronizaciones"
 end

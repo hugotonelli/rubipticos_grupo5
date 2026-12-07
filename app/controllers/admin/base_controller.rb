@@ -1,5 +1,4 @@
-# Base del backend: exige login, rechaza usuarios desactivados y por defecto solo deja pasar
-# administradores. Las secciones del editor de puntajes llaman a permitir_editor_de_puntajes.
+# Base del backend: login y solo administradores, salvo las secciones con permitir_editor_de_puntajes.
 module Admin
   class BaseController < ApplicationController
     layout "admin"

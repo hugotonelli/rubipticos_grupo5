@@ -1,6 +1,6 @@
 <tr class="<%= "table-warning" if fila.bloqueado %>">
   <td><%= fila.nombre %></td>
-  <td class="text-end fw-semibold"><%= fila.puntos_totales %></td>
+  <td class="text-end fw-semibold"><%= @puntos.fetch(fila.id, 0) %></td>
   <td class="text-end"><%= fila.racha_vigente %></td>
   <td class="text-end"><%= badge_de_bloqueado(fila) %></td>
   <td class="text-end"><%= boton_activar_bloquear(fila) %></td>

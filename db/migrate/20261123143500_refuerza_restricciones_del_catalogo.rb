@@ -1,10 +1,6 @@
-# Refuerza en la base lo que validan los modelos del catálogo:
-#
-# - La enumeración pasa a ser texto, como en la API: "(6)" o "(3,4)" si la respuesta tiene varias
-#   palabras. Guardarla como número perdía cómo se divide la respuesta. Es obligatoria.
-# - Tipo y dificultad solo pueden ser los valores del enunciado (check constraints): el criterio de
-#   evaluación pide las validaciones «incluidas las de tipo» a nivel modelo y a nivel base.
-# - Una sincronización que no falló siempre tiene versión.
+# La enumeración pasa a texto, como en la API ("(6)" o "(3,4)"), y es obligatoria.
+# Tipo y dificultad solo admiten los valores definidos, también en la base.
+# Una sincronización que no falló siempre tiene versión.
 class RefuerzaRestriccionesDelCatalogo < ActiveRecord::Migration[8.1]
   TIPOS = %w[anagrama oculta charada contenedor inversion supresion homofono doble_definicion
              iniciales finales sustitucion simbolos combinada].freeze

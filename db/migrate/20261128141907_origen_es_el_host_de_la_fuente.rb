@@ -1,6 +1,4 @@
-# El «origen» de un críptico pasa a ser el host de la URL desde la que se sincronizó
-# (la API de la cátedra, un fork o un servidor local), como respondió la cátedra en el foro.
-# Antes se deducía del prefijo del id ("catedra" o "propio").
+# El origen pasa a ser el host de la URL desde la que se sincronizó (antes era "catedra" o "propio").
 class OrigenEsElHostDeLaFuente < ActiveRecord::Migration[8.1]
   HOST_CATEDRA = "ecorrons.github.io".freeze
 

@@ -33,7 +33,11 @@ class PartidasController < ApplicationController
   def intentar
     # La hora se toma al llegar el intento: es la que cuenta para el tiempo oficial.
     hora_intento = Time.current
-    acierto = RealizarIntento.call(params[:respuesta].to_s, @partida, hora_intento, jugador_actual)
+    if NormalizadorDeTexto.call(params[:respuesta]).empty?
+      return redirect_to partida_path(@partida), alert: "Escribí una respuesta.", status: :see_other
+    end
+
+    acierto = RealizarIntento.call(partida: @partida, respuesta: params[:respuesta].to_s, hora: hora_intento)
 
     if acierto
       redirect_to partida_path(@partida), notice: "¡Acertaste! Sumaste #{@partida.puntos} puntos.", status: :see_other

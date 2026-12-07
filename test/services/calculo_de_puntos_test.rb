@@ -2,8 +2,8 @@ require "test_helper"
 
 class CalculoDePuntosTest < ActiveSupport::TestCase
   def puntos(segundos:, pistas: 0, racha: 1, tipo: 100, multiplicador: 2, referencia: 180)
-    inicio = Time.current
-    CalculoDePuntos.call(tipo, multiplicador, inicio, inicio + segundos, referencia, pistas, racha)
+    CalculoDePuntos.call(puntos_tipo: tipo, multiplicador: multiplicador, segundos: segundos,
+                         tiempo_referencia: referencia, pistas: pistas, racha: racha)
   end
 
   test "el ejemplo del enunciado da 144" do

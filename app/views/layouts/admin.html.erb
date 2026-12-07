@@ -15,13 +15,12 @@
         </button>
         <div class="collapse navbar-collapse" id="menu-admin">
           <ul class="navbar-nav me-auto">
-            <%# Links a las secciones del backend. Los que son solo para administradores van dentro de
-                `if Current.user.administrador?` (y además Admin::BaseController los protege en el servidor). %>
             <% if Current.user.administrador? %>
               <li class="nav-item"><%= link_to "Crípticos", admin_cripticos_path, class: "nav-link" %></li>
               <li class="nav-item"><%= link_to "Sincronización", admin_sincronizaciones_path, class: "nav-link" %></li>
               <li class="nav-item"><%= link_to "Configuración", edit_admin_configuracion_path, class: "nav-link" %></li>
               <li class="nav-item"><%= link_to "Jugadores", admin_jugadores_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= link_to "Usuarios", admin_users_path, class: "nav-link" %></li>
             <% end %>
             <li class="nav-item"><%= link_to "Puntajes", admin_puntajes_path, class: "nav-link" %></li>
           </ul>

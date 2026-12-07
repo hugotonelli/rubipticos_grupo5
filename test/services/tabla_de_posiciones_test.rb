@@ -63,4 +63,13 @@ class TablaDePosicionesTest < ActiveSupport::TestCase
 
     assert_equal [ "Constante", "Pedrito" ], nombres(TablaDePosiciones.call(pestana: "rachas"))
   end
+
+  test "después de reiniciar la tabla solo cuentan las partidas posteriores" do
+    assert TablaDePosiciones.call(pestana: "historico").any? { |fila| fila.jugador == jugadores(:pedrito) }
+
+    Configuracion.actual.reiniciar_tabla!
+
+    assert_empty TablaDePosiciones.call(pestana: "historico")
+    assert_equal 1, Partida.where(jugador: jugadores(:pedrito)).count, "no se borra ninguna partida"
+  end
 end

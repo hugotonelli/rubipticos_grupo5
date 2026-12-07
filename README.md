@@ -20,14 +20,14 @@ Trabajo Final Integrador de TTPS opción Ruby 2026 (UNLP), grupo 5.
   puntaje y racha; al terminar se ven la respuesta y la explicación.
 - Mi racha (racha, mejor racha, puntos e historial) y tabla de posiciones (esta semana,
   histórico y mejores rachas, filtro por dificultad, insignias y jugador actual resaltado).
-- Juego: cronómetro.
-- Backend: jugadores (listar)
+- Juego: cronómetro (solo visual; el tiempo oficial lo mide el servidor).
+- Backend: jugadores (listar con puntos y racha, bloquear o activar, reiniciar la tabla de
+  posiciones) y usuarios (alta, edición, rol y desactivar; un admin puede crear otros admins).
+- Cómo se juega: partes de un críptico, paso a paso, tipos, partida, puntaje y rachas.
 
 **Falta**
 
-- Backend: usuarios, jugadores (bloquear, reiniciar la tabla).
-- Backend: un admin puede crear otros admins.
-- La página «Cómo se juega» completa.
+- Nada de lo obligatorio del enunciado. Opcional: el chatbot de reglas.
 
 ## Requisitos
 
@@ -77,7 +77,43 @@ sudo apt update
 sudo apt install -y git build-essential autoconf bison curl libssl-dev libyaml-dev libsqlite3-dev libreadline-dev zlib1g-dev libffi-dev
 ```
 
-y después Node.js 22, Yarn (`npm install -g yarn`), rbenv y los pasos 1 a 4 de arriba.
+Después, Node.js 22 y Yarn (con nvm) y rbenv:
+
+```sh
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.bashrc
+nvm install 22
+npm install -g yarn
+
+git clone https://github.com/rbenv/rbenv.git ~/.rbenv
+git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+echo 'export PATH="$HOME/.rbenv/bin:$PATH"' >> ~/.bashrc
+echo 'eval "$(rbenv init -)"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+y por último los pasos 1 a 4 de Linux y macOS.
+
+### Sin conexión a internet
+
+`bin/rails db:setup` carga los crípticos desde la API, así que necesita internet. Si no hay red
+(por ejemplo, en el coloquio), se puede servir una copia de la API en la misma máquina, como
+explica el README de la API (no vale leer el archivo del disco: la sincronización es por HTTP).
+Hay que bajarla antes, con internet:
+
+```sh
+git clone https://github.com/ecorrons/cryptics-api.git ~/cryptics-api
+```
+
+Y sin red:
+
+```sh
+cd ~/cryptics-api && gem install webrick && ruby -run -e httpd . -p 4567
+```
+
+En otra terminal, en el proyecto: entrar a `/admin/configuracion`, poner como URL de la fuente
+`http://localhost:4567/v1/cryptics.json` y sincronizar desde el backend (o con
+`bin/rails cripticos:sincronizar`).
 
 ### Actualizar después de un `git pull`
 
@@ -121,15 +157,17 @@ bin/rails cripticos:sincronizar  # sincronizar el catálogo desde la terminal (c
                         │ indicadores  (JSON)  │       └───────────────┘
                         │ materiales   (JSON)  │
                         │ ayuda, explicacion   │
-                        │ autor, activo        │
+                        │ autor, activo, origen│
+                        │ desactivado_por_     │
+                        │   sincronizacion     │
                         └──────────┬───────────┘
                                    │ 1
                                    │ *
 ┌──────────────────────┐ 1    * ┌──┴───────────────────────────┐
 │ jugadores            │────────│ partidas                     │
 ├──────────────────────┤        ├──────────────────────────────┤
-│ nombre (3-20, único  │        │ estado: en_curso / resuelta /│
-│   sin mayúsculas)    │        │   rendida                    │
+│ nombre (3-20)        │        │ estado: en_curso / resuelta /│
+│ nombre_clave único   │        │   rendida                    │
 │ token  único         │        │ iniciada_at, finalizada_at   │
 │ bloqueado            │        │ intentos (0-5)               │
 │ racha_actual         │        │ pistas_usadas (0-4)          │
@@ -138,7 +176,7 @@ bin/rails cripticos:sincronizar  # sincronizar el catálogo desde la terminal (c
 └──────────────────────┘        └──────────────────────────────┘
 
 users (backend): email único, rol (administrador / editor_puntajes), activo
-configuraciones (una fila): url_fuente, texto_bienvenida
+configuraciones (una fila): url_fuente, texto_bienvenida, tabla_reiniciada_at
 sincronizaciones: user, url, version, estado (exitosa / sin_cambios / fallida), mensaje,
                   creados, actualizados, desactivados, rechazados, detalle_rechazados (JSON)
 ```
@@ -220,6 +258,14 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
 - **Rutas de la partida**: responder, pedir pista y rendirse son acciones REST sobre la partida
   (`POST /partidas/:id/intentar`, `/pedir_pista`, `/rendirse`). Solo sobre partidas propias y
   en curso.
+- **Usuarios del backend** (`/admin/usuarios`, `Admin::UsersController` sobre el modelo `User`):
+  no se borran, se desactivan (quedan en el registro de las sincronizaciones). Uno mismo no puede
+  cambiarse el rol ni desactivarse, para no quedarse sin acceso. Contraseña de al menos 8 caracteres.
+- **Reiniciar la tabla de posiciones** guarda la fecha en `Configuracion#tabla_reiniciada_at` y la
+  tabla cuenta solo las partidas terminadas después. No se borran partidas: cada críptico se juega
+  una sola vez y las estadísticas de los crípticos las usan. Las rachas no se reinician.
+- **Cómo se juega**: los ejemplos están inventados y no coinciden con ningún críptico del catálogo,
+  para no regalar respuestas. Los puntos, multiplicadores y tiempos se leen de la base.
 - **Agotar los 5 intentos** termina la partida como si se hubiera rendido: 0 puntos y se ve la
   respuesta (el enunciado no lo define).
 - **Tabla de posiciones** (`TablaDePosiciones` arma una `FilaDePosicion` por jugador, una clase
@@ -234,7 +280,8 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
   `before_action :requerir_jugador` manda a elegir nombre si todavía no tiene. Un jugador
   **bloqueado** (nombre ofensivo) no puede seguir jugando: tiene que crear un jugador nuevo, como
   sugirió la cátedra. Si el nombre está
-  tomado, `SugeridorDeNombre` propone una variante (`Pedrito_2`). Para que «Ñandú» y «ñandú»
+  tomado, `SugeridorDeNombre` propone una variante (`Pedrito_2`). Los espacios al principio y al
+  final del nombre se sacan solos antes de validar. Para que «Ñandú» y «ñandú»
   cuenten como el mismo nombre, se guarda `nombre_clave` (el nombre en minúsculas calculado en
   Ruby) con índice único: el `lower()` de SQLite solo entiende letras sin tilde. Si ya tiene
   jugador, no puede crear otro sin pasar por el aviso de «empezar como otro jugador».

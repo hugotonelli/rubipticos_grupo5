@@ -9,4 +9,9 @@ class Configuracion < ApplicationRecord
   def self.actual
     first || create!(url_fuente: URL_CATEDRA, texto_bienvenida: TEXTO_BIENVENIDA_INICIAL)
   end
+
+  # La tabla de posiciones vuelve a empezar desde ahora, sin borrar partidas.
+  def reiniciar_tabla!
+    update!(tabla_reiniciada_at: Time.current)
+  end
 end
