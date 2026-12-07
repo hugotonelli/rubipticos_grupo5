@@ -255,6 +255,9 @@ Se validan en **dos lugares**: en la base (migraciones) y en el modelo.
 - **Pistas**: `Partida#pistas_disponibles` arma las pistas en orden y saltea las que no tienen
   nada que mostrar (por ejemplo, indicador y material en una doble definición). `pistas_usadas`
   cuenta solo las que se mostraron, así las vacías no restan puntos, como respondió la cátedra.
+- **Hotwire**: la partida va dentro de un Turbo Frame, así responder, pedir pista o rendirse
+  actualiza solo esa zona (los mensajes van dentro del frame). Stimulus se usa para el cronómetro,
+  los tooltips y los filtros que se aplican solos.
 - **Rutas de la partida**: responder, pedir pista y rendirse son acciones REST sobre la partida
   (`POST /partidas/:id/intentar`, `/pedir_pista`, `/rendirse`). Solo sobre partidas propias y
   en curso.

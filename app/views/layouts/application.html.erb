@@ -34,7 +34,7 @@
     </nav>
 
     <main class="container">
-      <%= render "layouts/shared/flash" %>
+      <%= render "layouts/shared/flash" unless content_for?(:flash_en_la_pagina) %>
       <%= yield %>
     </main>
   </body>

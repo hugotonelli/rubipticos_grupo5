@@ -199,4 +199,16 @@ class PartidasControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Escribí una respuesta.", flash[:alert]
     assert_equal 0, partida.reload.intentos
   end
+
+  test "la partida va dentro de un Turbo Frame y los mensajes se ven una sola vez" do
+    jugar_como @jugador
+    post partidas_path, params: { dificultad: "medio" }
+    partida = Partida.last
+
+    post intentar_partida_path(partida), params: { respuesta: "PANTALON" }
+    follow_redirect!
+
+    assert_select "turbo-frame##{ActionView::RecordIdentifier.dom_id(partida)} .alert", /incorrecta/
+    assert_select ".alert", count: 1
+  end
 end
